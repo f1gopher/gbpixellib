@@ -29,6 +29,6 @@ func (l *link) Length() int {
 	return 4
 }
 
-func (l *link) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (l *link) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

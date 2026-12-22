@@ -31,6 +31,6 @@ func (j *jsr) Length() int {
 	return j.instSize
 }
 
-func (j *jsr) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (j *jsr) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

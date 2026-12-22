@@ -39,6 +39,6 @@ func (b *bra) Length() int {
 	return 2 + b.size.bytesUsed()
 }
 
-func (b *bra) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (b *bra) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

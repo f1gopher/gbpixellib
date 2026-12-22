@@ -4,8 +4,17 @@ import (
 	"github.com/f1gopher/gbpixellib/hardware/memory"
 )
 
+type stepResult int
+
+const (
+	instructionFinished stepResult = iota
+	moreCyclesNeeded
+	addressErrorException
+)
+
 type instruction interface {
 	Name() string
 	Length() int
-	Step(registers *Registers, memory memory.Memory[uint32]) bool
+	Decode(memory memory.Memory[uint32], pc uint32) bool
+	Step(registers *Registers, memory memory.Memory[uint32]) stepResult
 }

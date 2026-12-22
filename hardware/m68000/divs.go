@@ -34,6 +34,6 @@ func (d *divs) Length() int {
 	return d.length
 }
 
-func (d *divs) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (d *divs) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

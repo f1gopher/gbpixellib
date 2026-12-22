@@ -29,6 +29,6 @@ func (m *moveToCCR) Length() int {
 	return m.length
 }
 
-func (m *moveToCCR) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (m *moveToCCR) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

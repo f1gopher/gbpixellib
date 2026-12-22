@@ -90,6 +90,6 @@ func (l *lsl_lsr) Length() int {
 	return 2
 }
 
-func (l *lsl_lsr) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (l *lsl_lsr) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

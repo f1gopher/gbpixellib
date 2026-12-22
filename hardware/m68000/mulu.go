@@ -34,6 +34,6 @@ func (m *mulu) Length() int {
 	return m.length
 }
 
-func (m *mulu) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (m *mulu) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

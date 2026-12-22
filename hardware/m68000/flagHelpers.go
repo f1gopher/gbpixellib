@@ -3,6 +3,8 @@ package m68000
 import (
 	"encoding/binary"
 	"fmt"
+
+	"github.com/f1gopher/gbpixellib/hardware/memory"
 )
 
 type instSize int
@@ -77,6 +79,20 @@ func moveSize(value uint16, offset byte) instSize {
 
 func valueFrom3Bits(value uint16, offset byte) byte {
 	return byte((value >> offset) & 0b0000000000000111)
+}
+
+func readData2(memory memory.Memory[uint32], offset uint32, size instSize) uint32 {
+	switch size {
+	case byteSize:
+		// We want the lower byte
+		return uint32(memory.ReadByte(offset+1))
+	case wordSize:
+		return uint32(memory.ReadShort(offset))
+	case longSize:
+		return memory.ReadLong(offset)
+	default:
+		panic(fmt.Sprintf("Unhandled size: %d", size))
+	}
 }
 
 func readData(code []uint8, offset int, size instSize) uint32 {

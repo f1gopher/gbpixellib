@@ -51,6 +51,6 @@ func (e *eori) Length() int {
 	return e.length
 }
 
-func (e *eori) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (e *eori) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

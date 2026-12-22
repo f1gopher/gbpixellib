@@ -24,6 +24,6 @@ func (o *oriToSR) Length() int {
 	return 4
 }
 
-func (o *oriToSR) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (o *oriToSR) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

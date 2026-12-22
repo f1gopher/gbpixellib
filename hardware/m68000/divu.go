@@ -37,6 +37,6 @@ func (d *divu) Length() int {
 	return d.length
 }
 
-func (d *divu) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (d *divu) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

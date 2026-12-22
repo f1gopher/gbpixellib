@@ -9,6 +9,10 @@ func CreateNOP(value uint16, code []uint8, codeOffset int) *nop {
 	return &nop{}
 }
 
+func (n *nop) Decode(memory memory.Memory[uint32], pc uint32) bool {
+	return false
+}
+
 func (n *nop) Name() string {
 	return "nop"
 }
@@ -17,6 +21,6 @@ func (n *nop) Length() int {
 	return 2
 }
 
-func (n *nop) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (n *nop) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

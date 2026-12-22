@@ -26,6 +26,10 @@ func CreateEXT(value uint16) *ext {
 	}
 }
 
+func (e *ext) Decode(memory memory.Memory[uint32], pc uint32) bool {
+	return false
+}
+
 func (e *ext) Name() string {
 	return fmt.Sprintf("ext.%s   D%d", e.size.string(), e.register)
 }
@@ -34,7 +38,7 @@ func (e *ext) Length() int {
 	return 2
 }
 
-func (e *ext) Step(registers *Registers, memory memory.Memory[uint32]) bool {
+func (e *ext) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 
 	result := registers.GetDReg32(e.register)
 
@@ -56,5 +60,5 @@ func (e *ext) Step(registers *Registers, memory memory.Memory[uint32]) bool {
 	registers.SetDReg32(e.register, result)
 	nzvc_NegZeroClrClr(registers, e.size, result)
 
-	return true
+	return instructionFinished
 }

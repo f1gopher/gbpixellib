@@ -104,6 +104,6 @@ func (r *ror_rol) Length() int {
 	return 2
 }
 
-func (r *ror_rol) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (r *ror_rol) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

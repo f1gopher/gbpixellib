@@ -29,6 +29,6 @@ func (j *jmp) Length() int {
 	return j.length
 }
 
-func (j *jmp) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (j *jmp) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

@@ -48,6 +48,6 @@ func (c *chk) Length() int {
 	return c.length
 }
 
-func (c *chk) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (c *chk) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

@@ -89,6 +89,6 @@ func (a *asl_asr) Length() int {
 	return a.length
 }
 
-func (a *asl_asr) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (a *asl_asr) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

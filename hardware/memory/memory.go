@@ -1,6 +1,7 @@
 package memory
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 )
@@ -13,6 +14,7 @@ type Memory[T uint16 | uint32] interface {
 	ReadBit(address T, bit uint8) bool
 	ReadByte(address T) byte
 	ReadShort(address T) uint16
+	ReadLong(address T) uint32
 	WriteBit(address T, bit uint8, value bool)
 	WriteByte(address T, value byte)
 	WriteShort(address T, value uint16)
@@ -116,12 +118,29 @@ func (m *memory[T]) ReadShort(address T) uint16 {
 	return result
 }
 
+func (m *memory[T]) ReadLong(address T) uint32 {
+	var result uint32
+	var lss, mss uint16
+	if m.isLitleEndian {
+		lss = m.ReadShort(address)
+		mss = m.ReadShort(address + 2)
+	} else {
+		mss = m.ReadShort(address)
+		lss = m.ReadShort(address + 2)
+	}
+
+	result = uint32(mss)
+	result = result << 16
+	result = result | uint32(lss)
+	return result
+}
+
 func (m *memory[T]) WriteBit(address T, bit uint8, value bool) {
 	if m.readonly {
 		return
 	}
 
-	if bit < 0 || bit > 7 {
+	if bit <= 0 || bit > 7 {
 		panic(fmt.Sprintf("Invalid bit: %d", bit))
 	}
 
@@ -167,7 +186,9 @@ func (m *memory[T]) WriteLong(address T, value uint32) {
 		m.WriteByte(address+3, uint8(value>>24))
 		return
 	}
-	m.WriteLong(address, value)
+
+	// TODO - use this library in other places
+	binary.BigEndian.PutUint32(m.buffer[address:], value)
 }
 
 func (m *memory[T]) DumpCode() (data []uint8, startAddress T) {

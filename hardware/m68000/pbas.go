@@ -18,6 +18,6 @@ func (p *pbas) Length() int {
 	return 6
 }
 
-func (p *pbas) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (p *pbas) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

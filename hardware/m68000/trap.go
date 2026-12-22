@@ -24,6 +24,6 @@ func (t *trap) Length() int {
 	return 2
 }
 
-func (t *trap) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (t *trap) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

@@ -28,6 +28,10 @@ func CreateEXG(value uint16) *exg {
 	}
 }
 
+func (e *exg) Decode(memory memory.Memory[uint32], pc uint32) bool {
+	return false
+}
+
 func (e *exg) Name() string {
 	srcPrefix := "D"
 	destPrefix := "D"
@@ -50,7 +54,7 @@ func (e *exg) Length() int {
 	return 2
 }
 
-func (e *exg) Step(registers *Registers, memory memory.Memory[uint32]) bool {
+func (e *exg) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	switch e.opmode {
 	case esgOpmode_AddressRegs:
 		rx := registers.GetAReg32(e.regX)
@@ -71,5 +75,5 @@ func (e *exg) Step(registers *Registers, memory memory.Memory[uint32]) bool {
 		panic(fmt.Errorf("Unhandled ESG opmode %08b", e.opmode))
 	}
 
-	return true
+	return instructionFinished
 }

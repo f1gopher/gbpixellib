@@ -60,6 +60,6 @@ func (o *or) Length() int {
 	return o.length
 }
 
-func (o *or) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (o *or) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

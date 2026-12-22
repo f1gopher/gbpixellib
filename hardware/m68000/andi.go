@@ -47,6 +47,6 @@ func (a *andi) Length() int {
 	return a.length
 }
 
-func (a *andi) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (a *andi) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

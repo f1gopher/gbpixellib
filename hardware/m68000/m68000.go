@@ -149,10 +149,33 @@ func (m *M68000) ExecuteCycle() (breakpoint bool) {
 	} else if m.state == Execute_Cycle1 {
 		m.state = Execute_Cycle2
 	} else if m.state == Execute_Cycle2 {
-		opcode := m.registers.Get16(IRD_Executing)
-		m.currentInstruction = m.parser.decode2(opcode)
 
-		m.currentInstruction.Step(&m.registers, m.memory)
+		// Some instruciton take more than one clock so only decode when the previous has finished
+		if m.currentInstruction == nil {
+
+			opcode := m.registers.Get16(IRD_Executing)
+			m.currentInstruction = m.parser.decode2(opcode)
+
+			// TODO - does this mean we are executing an extra cycle and should handle properly?
+			m.currentInstruction.Decode(m.memory, m.registers.Get32(PC))
+		}
+
+		stepResult := m.currentInstruction.Step(&m.registers, m.memory)
+
+		// If the current instruction has finished
+		if stepResult == instructionFinished {
+			m.currentInstruction = nil
+		} else if stepResult == addressErrorException {
+			m.currentInstruction = nil
+
+			// TODO - if this address is odd then also throw address error
+			vectorHandlerAddress := m.memory.ReadLong(0x00000C)
+
+			m.registers.Set32(PC, vectorHandlerAddress+4)
+			// TODO - need to handle this in the memory wrapper?
+			m.registers.Set16(IR_Decoding, m.memory.ReadShort(vectorHandlerAddress&0xFFFFFF))
+			m.registers.Set16(IRC_Prefetch, m.memory.ReadShort((vectorHandlerAddress+2)&0xFFFFFF))
+		}
 
 		m.state = Idle
 	} else {

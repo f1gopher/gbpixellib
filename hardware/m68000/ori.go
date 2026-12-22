@@ -47,6 +47,6 @@ func (o *ori) Length() int {
 	return o.length
 }
 
-func (o *ori) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (o *ori) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

@@ -16,6 +16,6 @@ func (r *rts) Length() int {
 	return 2
 }
 
-func (r *rts) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (r *rts) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

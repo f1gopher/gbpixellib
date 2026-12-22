@@ -41,6 +41,6 @@ func (t *tst) Length() int {
 	return t.length
 }
 
-func (t *tst) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (t *tst) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

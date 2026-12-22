@@ -39,6 +39,6 @@ func (p *pea) Length() int {
 	return p.length
 }
 
-func (p *pea) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (p *pea) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

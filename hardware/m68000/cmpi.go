@@ -89,6 +89,6 @@ func (c *cmpi) Length() int {
 	return c.length
 }
 
-func (c *cmpi) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (c *cmpi) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

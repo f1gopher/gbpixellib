@@ -60,6 +60,6 @@ func (b *bchg) Length() int {
 	return b.length
 }
 
-func (b *bchg) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (b *bchg) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

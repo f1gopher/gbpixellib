@@ -52,6 +52,6 @@ func (m *move) Length() int {
 	return m.length
 }
 
-func (m *move) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (m *move) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

@@ -29,6 +29,6 @@ func (m *moveToUSP) Length() int {
 	return 2
 }
 
-func (m *moveToUSP) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (m *moveToUSP) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

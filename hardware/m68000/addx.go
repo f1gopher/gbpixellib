@@ -51,6 +51,6 @@ func (a *addx) Length() int {
 	return 2
 }
 
-func (a *addx) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (a *addx) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

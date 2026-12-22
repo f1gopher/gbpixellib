@@ -37,6 +37,6 @@ func (m *movea) Length() int {
 	return m.instSize
 }
 
-func (m *movea) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (m *movea) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

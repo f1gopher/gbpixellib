@@ -42,6 +42,6 @@ func (a *adda) Length() int {
 	return a.length
 }
 
-func (a *adda) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (a *adda) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

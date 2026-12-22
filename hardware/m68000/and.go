@@ -50,6 +50,6 @@ func (a *and) Length() int {
 	return a.length
 }
 
-func (a *and) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (a *and) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

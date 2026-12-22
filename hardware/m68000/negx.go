@@ -34,6 +34,6 @@ func (n *negx) Length() int {
 	return n.length
 }
 
-func (n *negx) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (n *negx) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

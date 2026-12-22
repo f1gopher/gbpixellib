@@ -45,6 +45,6 @@ func (a *addq) Length() int {
 	return a.length
 }
 
-func (a *addq) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (a *addq) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

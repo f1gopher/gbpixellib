@@ -28,16 +28,153 @@ const (
 	programCounterIndirectWithIndex8bitDisplacement
 )
 
+type executionException int
+
+const (
+	// No error
+	success executionException = iota
+	// Read/write word or long to an odd value address
+	addressError
+)
+
 type addressModeInfo struct {
-	size         instSize
-	mode         addressMode
-	reg          byte
-	data         uint32
-	displacement int32
-	pc           int32
-	invalid      string
+	size                    instSize
+	mode                    addressMode
+	reg                     byte
+	data                    uint32
+	displacement            int32
+	isIndexAddressRegister  bool
+	indexRegister           byte
+	useIndexRegisterLowWord bool
+	pc                      int32
+	invalid                 string
 }
 
+func readEffectiveAddressMode2(
+	value uint16,
+	modeOffset byte,
+	size instSize,
+	memory memory.Memory[uint32],
+	programCounter uint32,
+) (addrMode addressModeInfo, bytesUsed int) {
+	return readAddressMode2(
+		value,
+		size,
+		memory,
+		programCounter,
+		modeOffset+3,
+		modeOffset)
+}
+
+func readAddressMode2(
+	value uint16,
+	size instSize,
+	memory memory.Memory[uint32],
+	programCounter uint32,
+	modeOffset byte,
+	registerOffset byte,
+) (addrMode addressModeInfo, clockCyclesUsed int) {
+	// TODO - do we need to shift by offset for when the mode isn't bit 0?
+	// if value&0b0000000000111111 == 0b000000000011110 {
+	// 	return addressModeInfo{
+	// 		size:         zeroSize,
+	// 		mode:         preIndexedImediate,
+	// 		reg:          0,
+	// 		data:         0,
+	// 		displacement: 0,
+	// 		pc:           0,
+	// 	}, codeOffset, 0
+	// }
+
+	modeBits := valueFrom3Bits(value, modeOffset)
+	register := valueFrom3Bits(value, registerOffset)
+	clockCyclesUsed = 1
+	invalid := ""
+	paramSize := zeroSize
+	// TODO _ check this
+	// Because of prefetch etc. the current instructions is always 4 behind PC
+	codeOffset := programCounter - 4
+
+	mode := addressingMode(modeBits, register)
+	var displacement int32 = 0
+	var data uint32 = 0
+	var isIndexAddressRegister bool = false
+	var indexRegister byte = 0
+	var useIndexRegisterLowWord bool = false
+
+	if mode == addressRegisterIndirectWithDisplacement ||
+		mode == programCounterIndirectWithDisplacement {
+		displacement = int32(signExtend16BitTo32Bits(uint16(readData2(memory, codeOffset, wordSize))))
+		clockCyclesUsed = 2
+		if size.bytesUsed() == 4 {
+			clockCyclesUsed = 4
+		}
+	} else if mode == preIndexedImediate {
+		data = readData2(memory, codeOffset, size)
+		clockCyclesUsed += size.bytesUsed()
+	} else if mode == dataRegisterDirect || mode == addressRegisterDirect {
+		// Do nothing, bytesUsed is correct already
+		clockCyclesUsed = 1
+	} else if mode == absoluteWord {
+		data = readData2(memory, codeOffset, wordSize)
+		clockCyclesUsed = 2
+	} else if mode == absoluteLong {
+		data = readData2(memory, codeOffset, longSize)
+		clockCyclesUsed = 4
+	} else if mode == programCounterIndirectWithIndex8bitDisplacement {
+		extraData := uint16(readData2(memory, codeOffset, wordSize))
+		// Only want the first 8bits of info
+		displacement = int32(twosComplementToInt8Bit(byte(extraData)))
+		data = uint32(valueFrom3Bits(extraData, 12))
+		clockCyclesUsed += 2
+	} else if mode == addressRegisterIndirectWithIndexAnd8BitDisplacement {
+		extraData := uint16(readData2(memory, codeOffset, wordSize))
+
+		isIndexAddressRegister = extraData&0b1000000000000000 == 0b1000000000000000
+		indexRegister = valueFrom3Bits(extraData, 12)
+		useIndexRegisterLowWord = extraData&0b0000100000000000 == 0b0000000000000000
+		// Only want the first 8bits of info
+		displacement = int32(twosComplementToInt8Bit(uint8(extraData)))
+
+		clockCyclesUsed = 2
+
+		// 		if ((extraData >> 8) & 0b0000000000000111) != 0 {
+		//
+		// 			if modeOffset > registerOffset {
+		// 				invalid = fmt.Sprintf("INVALID %x", value&0x3f)
+		// 			} else {
+		// 				// Need to swap mode and register bits around so they match the expected output
+		// 				t := ((value >> uint16(registerOffset)) & 0b111) | ((value >> (uint16(modeOffset) - 3)) & 0b111000)
+		// 				invalid = fmt.Sprintf("INVALID %x", t&0x3f)
+		// 			}
+		// 		}
+		//
+		// 		// Only want the first 8bits of info
+		// 		displacement = int32(twosComplementToInt8Bit(uint8(extraData)))
+		//
+		// 		data = uint32(valueFrom3Bits(extraData, 12))
+		// 		clockCyclesUsed = 2
+		// 		paramSize = wordSize
+		// 		if extraData&0b0000100000000000 == 0b0000100000000000 {
+		// 			paramSize = longSize
+		// 		}
+		//
+		// 		// TODO - bit 10 of extraData might be used to chose Address ot Data register (1 for data)
+	}
+
+	return addressModeInfo{
+		size:                    paramSize,
+		mode:                    mode,
+		reg:                     register,
+		data:                    data,
+		displacement:            displacement,
+		isIndexAddressRegister:  isIndexAddressRegister,
+		indexRegister:           indexRegister,
+		useIndexRegisterLowWord: useIndexRegisterLowWord,
+		pc:                      int32(programCounter),
+		invalid:                 invalid,
+	}, clockCyclesUsed
+}
 func readEffectiveAddressMode(
 	value uint16,
 	modeOffset byte,
@@ -278,8 +415,21 @@ func (a *addressModeInfo) string() string {
 	return "unknown address mode"
 }
 
-func (a *addressModeInfo) setValueWithSize(registers *Registers, memory memory.Memory[uint32], value uint32, size instSize) {
+func (a *addressModeInfo) setValueWithSize(registers *Registers, memory memory.Memory[uint32], value uint32, size instSize) executionException {
 	switch a.mode {
+	case addressRegisterIndirect:
+		address := registers.GetAReg32(a.reg)
+		// We ignore the top 8 bits of the address
+		address = address & 0x00FFFFFF
+		switch size {
+		case byteSize:
+			memory.WriteByte(address, uint8(value))
+		case wordSize:
+			memory.WriteShort(address, uint16(value))
+		case longSize:
+			memory.WriteLong(address, value)
+		}
+
 	case dataRegisterDirect:
 		switch size {
 		case byteSize:
@@ -295,6 +445,172 @@ func (a *addressModeInfo) setValueWithSize(registers *Registers, memory memory.M
 		regAddress := registers.GetAReg32(a.reg)
 		offset := displaceAddress(regAddress, a.displacement)
 
+		// true for read because we read before a write
+		addressErr := checkAddressError(size, offset, true, registers, memory)
+		if addressErr != success {
+			return addressErr
+		}
+
+		offset = offset & 0xFFFFFF
+
+		switch size {
+		case byteSize:
+			memory.WriteByte(offset, uint8(value))
+		case wordSize:
+			memory.WriteShort(offset, uint16(value))
+		case longSize:
+			memory.WriteLong(offset, value)
+		default:
+			panic(fmt.Sprintf("Unhandled size %s when setting a value %s", size.string(), a.string()))
+		}
+
+	case addressRegisterIndirectWithPostIncrement:
+		regAddress := registers.GetAReg32(a.reg)
+		offset := regAddress
+
+		// true for read because we read before a write
+		addressErr := checkAddressError(size, offset, true, registers, memory)
+		if addressErr != success {
+			return addressErr
+		}
+
+		offset = offset & 0xFFFFFF
+
+		switch size {
+		case byteSize:
+			memory.WriteByte(offset, uint8(value))
+			// If stack pointer register then offset by 2 to keep things aligned
+			// 7 is the stack register
+			if a.reg == 7 {
+				regAddress += 2
+			} else {
+				regAddress += 1
+			}
+		case wordSize:
+			memory.WriteShort(offset, uint16(value))
+			regAddress += 2
+		case longSize:
+			memory.WriteLong(offset, value)
+			regAddress += 4
+		default:
+			panic(fmt.Sprintf("Unhandled size %s when setting a value %s", size.string(), a.string()))
+		}
+
+		// Post increment address used
+		registers.SetAReg32(a.reg, regAddress)
+
+	case addressRegisterIndirectWithPreDecrement:
+		offset := registers.GetAReg32(a.reg)
+		switch size {
+		case byteSize:
+			// If stack pointer register then offset by 2 to keep things aligned
+			// 7 is the stack register
+			if a.reg == 7 {
+				offset -= 2
+			} else {
+				offset -= 1
+			}
+		case wordSize:
+			offset -= 2
+		case longSize:
+			offset -= 4
+		}
+
+		// true for read because we read before a write
+		addressErr := checkAddressError(size, offset, true, registers, memory)
+		if addressErr != success {
+			return addressErr
+		}
+
+		switch size {
+		case byteSize:
+			memory.WriteByte(offset&0xFFFFFF, uint8(value))
+		case wordSize:
+			memory.WriteShort(offset&0xFFFFFF, uint16(value))
+		case longSize:
+			memory.WriteLong(offset&0xFFFFFF, value)
+		default:
+			panic(fmt.Sprintf("Unhandled size %s when setting a value %s", size.string(), a.string()))
+		}
+
+		// Update with decremented value
+		registers.SetAReg32(a.reg, offset)
+
+	case addressRegisterIndirectWithIndexAnd8BitDisplacement:
+		dataRegAddress := registers.GetAReg32(a.reg)
+
+		var indexRegisterValue uint32 = 0
+		if a.isIndexAddressRegister {
+			indexRegisterValue = registers.GetAReg32(a.indexRegister)
+		} else {
+			indexRegisterValue = registers.GetDReg32(a.indexRegister)
+		}
+
+		offset := dataRegAddress
+
+		if a.useIndexRegisterLowWord {
+			index := signExtend16BitTo32Bits(uint16(indexRegisterValue))
+
+			offset += uint32(index)
+		} else {
+			offset += indexRegisterValue
+		}
+
+		offset += uint32(a.displacement)
+
+		// true for read because we read before a write
+		addressErr := checkAddressError(size, offset, true, registers, memory)
+		if addressErr != success {
+			return addressErr
+		}
+
+		// TODO - need to do this for all address values everywhere?
+		offset = offset & 0xFFFFFF
+
+		switch size {
+		case byteSize:
+			memory.WriteByte(offset, uint8(value))
+		case wordSize:
+			memory.WriteShort(offset, uint16(value))
+		case longSize:
+			memory.WriteLong(offset, value)
+		default:
+			panic(fmt.Sprintf("Unhandled size %s when setting a value %s", size.string(), a.string()))
+		}
+
+	case absoluteWord:
+		offset := uint32(signExtend16BitTo32Bits(uint16(a.data)))
+
+		// true for read because we read before a write
+		addressErr := checkAddressError(size, offset, true, registers, memory)
+		if addressErr != success {
+			return addressErr
+		}
+
+		offset = offset & 0xFFFFFF
+
+		switch size {
+		case byteSize:
+			memory.WriteByte(offset, uint8(value))
+		case wordSize:
+			memory.WriteShort(offset, uint16(value))
+		case longSize:
+			memory.WriteLong(offset, value)
+		default:
+			panic(fmt.Sprintf("Unhandled size %s when setting a value %s", size.string(), a.string()))
+		}
+
+	case absoluteLong:
+		offset := a.data
+
+		// true for read because we read before a write
+		addressErr := checkAddressError(size, offset, true, registers, memory)
+		if addressErr != success {
+			return addressErr
+		}
+
+		offset = offset & 0xFFFFFF
+
 		switch size {
 		case byteSize:
 			memory.WriteByte(offset, uint8(value))
@@ -307,8 +623,10 @@ func (a *addressModeInfo) setValueWithSize(registers *Registers, memory memory.M
 		}
 
 	default:
-		panic(fmt.Sprintf("Unhandled address mode when setting a value %s", a.string()))
+		panic(fmt.Sprintf("Unhandled address mode when setting a value %s %d", a.string(), a.mode))
 	}
+
+	return success
 }
 
 func (a *addressModeInfo) setValue(registers *Registers, memory memory.Memory[uint32], value uint32) {
@@ -317,7 +635,62 @@ func (a *addressModeInfo) setValue(registers *Registers, memory memory.Memory[ui
 
 func displaceAddress(address uint32, displacement int32) uint32 {
 	if displacement >= 0 {
-		return (address + uint32(displacement)) & 0xFFFFFF
+		return address + uint32(displacement)
 	}
-	return (address - uint32(-displacement)) & 0xFFFFFF
+	return address - uint32(-displacement)
+}
+
+func checkAddressError(size instSize, address uint32, isRead bool, registers *Registers, memory memory.Memory[uint32]) executionException {
+	if size == byteSize {
+		return success
+	}
+
+	// For word and long we can't write to an odd numbered address (bit 0 is 0)
+	if address&0b1 == 0b1 {
+		// Push error info onto supervisor stack
+		status := registers.Get16(SR)
+		isSupervisor := registers.getFlag(S)
+		// The PC has already moved on so need to count back
+		// TODO - correct this by simulating each clock cycle acurately?
+		pc := registers.Get32(PC) - 4
+		registers.setFlag(S, true)
+		registers.setFlag(T, false)
+		supervisorStack := registers.GetAReg32(7)
+		// Update supervisor stack to move down for the data we are about to write
+		supervisorStack -= 14
+		registers.SetAReg32(7, supervisorStack)
+
+		// Keep the original instruction but set the low 5 bits to status
+		var accessStatus = registers.Get16(IRD_Executing)
+		accessStatus = accessStatus & 0b1111111111100000
+
+		// Bit 4 - 1 = read and 0 = write
+		if isRead {
+			accessStatus = accessStatus | 0b0000000000010000
+		}
+
+		// Bit 3 - 0 = processing an instruction and 1 = it wasn't processing
+		// Already set to 0
+
+		// Bit 2-0 - function code
+		// 001 - user data
+		// 010 - user program
+		// 101 - supervisor data
+		// 110 - supervisor program
+		// 111 - interrupt acknowledge
+		if isSupervisor {
+			accessStatus = accessStatus | 0b0000000000000101
+		} else {
+			accessStatus = accessStatus | 0b0000000000000001
+		}
+
+		memory.WriteShort(supervisorStack, accessStatus)
+		memory.WriteLong(supervisorStack+2, address)
+		memory.WriteShort(supervisorStack+6, registers.Get16(IRD_Executing))
+		memory.WriteShort(supervisorStack+8, status)
+		memory.WriteLong(supervisorStack+10, pc)
+		return addressError
+	}
+
+	return success
 }

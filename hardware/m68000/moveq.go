@@ -27,6 +27,10 @@ func CreateMOVEQ(value uint16) *moveq {
 	}
 }
 
+func (m *moveq) Decode(memory memory.Memory[uint32], pc uint32) bool {
+	return false
+}
+
 func (m *moveq) Name() string {
 	// Some fiddling to match the display for negative numbers
 	if m.data < 0 {
@@ -40,11 +44,11 @@ func (m *moveq) Length() int {
 	return 2
 }
 
-func (m *moveq) Step(registers *Registers, memory memory.Memory[uint32]) bool {
+func (m *moveq) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	result := uint32(m.data)
 	registers.SetDReg32(m.destReg, result)
 
 	nzvc_NegZeroClrClr(registers, longSize, result)
 
-	return true
+	return instructionFinished
 }

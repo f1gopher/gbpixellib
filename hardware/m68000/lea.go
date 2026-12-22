@@ -46,6 +46,6 @@ func (l *lea) Length() int {
 	return l.length
 }
 
-func (l *lea) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (l *lea) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

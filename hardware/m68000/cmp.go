@@ -44,6 +44,6 @@ func (c *cmp) Length() int {
 	return c.length
 }
 
-func (c *cmp) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (c *cmp) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }

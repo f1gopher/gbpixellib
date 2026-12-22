@@ -92,6 +92,6 @@ func (r *roxl_roxr) Length() int {
 	return r.length
 }
 
-func (r *roxl_roxr) Step(registers *Registers, memory memory.Memory[uint32]) bool {
-	return true
+func (r *roxl_roxr) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	return instructionFinished
 }
