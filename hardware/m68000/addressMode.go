@@ -120,7 +120,7 @@ func readAddressMode2(
 		clockCyclesUsed = 2
 	} else if mode == absoluteLong {
 		data = readData2(memory, codeOffset, longSize)
-		clockCyclesUsed = 4
+		clockCyclesUsed = 3
 	} else if mode == programCounterIndirectWithIndex8bitDisplacement {
 		extraData := uint16(readData2(memory, codeOffset, wordSize))
 		// Only want the first 8bits of info
