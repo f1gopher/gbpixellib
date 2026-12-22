@@ -232,11 +232,7 @@ func TestExecution(t *testing.T) {
 				cpu.test_registers().Set16(IRC_Prefetch, test.Initial.Prefetch[1])
 				cpu.test_registers().Set16(IR_Decoding, test.Initial.Prefetch[0])
 
-				// Iterate until we have completed the instruction
-				cpu.Step()
-				for cpu.currentInstruction != nil {
-					cpu.Step()
-				}
+				cpu.StepInstruction()
 
 				verifyRegister(t, test.Final.D0, cpu.test_registers().Get32(D0), "D0")
 				verifyRegister(t, test.Final.D1, cpu.test_registers().Get32(D1), "D1")

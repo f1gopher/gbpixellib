@@ -79,7 +79,7 @@ func (m *M68000) requestPrefetch(pc uint32) {
 	m.prefetchCyclesRemaining = 4
 }
 
-func (m *M68000) Step() {
+func (m *M68000) StepInstruction() {
 
 	// Read cycle - fetch value for PC address and store in IR (instruction register)
 	// Increment PC
@@ -101,12 +101,19 @@ func (m *M68000) Step() {
 
 	//instruction.Step(m.registers, m.memory)
 
-	for x := 0; x < 4; x++ {
-		m.ExecuteCycle()
+	for {
+		// Bus cycle is 4 clocks
+		for x := 0; x < 4; x++ {
+			m.ExecuteBusCycle()
+		}
+
+		if m.currentInstruction == nil {
+			break
+		}
 	}
 }
 
-func (m *M68000) ExecuteCycle() (breakpoint bool) {
+func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 	// If a prefetch has been requested it takes 4 cycles so update
 	if m.prefetchRequested {
 		m.prefetchCyclesRemaining--

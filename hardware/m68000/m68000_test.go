@@ -336,7 +336,7 @@ func TestM68000NOP(t *testing.T) {
 	primeAtBoundary(cpu, at+4, nopOpcode, 0xABCD)
 	bus.clear()
 
-	cpu.Step()
+	cpu.StepInstruction()
 
 	expectBoundary(t, cpu, at+6, 0xABCD, 0x1234)
 	expectReads(t, bus.reads, at+4)
@@ -361,7 +361,7 @@ func TestM68000UserModeNOP(t *testing.T) {
 	primeAtBoundary(cpu, at+4, nopOpcode, 0xABCD)
 	bus.clear()
 
-	cpu.Step()
+	cpu.StepInstruction()
 
 	expectBoundary(t, cpu, at+6, 0xABCD, 0x1234)
 	expectReads(t, bus.reads, at+4)
@@ -383,7 +383,7 @@ func TestM68000ConsecutiveNOPs(t *testing.T) {
 	primeAtBoundary(cpu, at+4, nopOpcode, nopOpcode)
 
 	bus.clear()
-	cpu.Step()
+	cpu.StepInstruction()
 	expectBoundary(t, cpu, at+6, nopOpcode, 0x0000)
 	expectReads(t, bus.reads, at+4)
 	expectNoWrites(t, bus)
@@ -392,7 +392,7 @@ func TestM68000ConsecutiveNOPs(t *testing.T) {
 	}
 
 	bus.clear()
-	cpu.Step()
+	cpu.StepInstruction()
 	expectBoundary(t, cpu, at+8, 0x0000, 0xBEEF)
 	expectReads(t, bus.reads, at+6)
 	expectNoWrites(t, bus)
@@ -423,7 +423,7 @@ func TestM68000ThreeNOPs(t *testing.T) {
 	}
 	for i, step := range steps {
 		bus.clear()
-		cpu.Step()
+		cpu.StepInstruction()
 		expectBoundary(t, cpu, step.pc, step.ir, step.irc)
 		expectReads(t, bus.reads, step.read)
 		expectNoWrites(t, bus)
@@ -445,7 +445,7 @@ func TestM68000ZeroPrefetchWord(t *testing.T) {
 	primeAtBoundary(cpu, at+4, nopOpcode, 0x0000)
 	bus.clear()
 
-	cpu.Step()
+	cpu.StepInstruction()
 
 	expectBoundary(t, cpu, at+6, 0x0000, 0x1234)
 	expectReads(t, bus.reads, at+4)
@@ -469,13 +469,13 @@ func TestM68000ReadLatch(t *testing.T) {
 	primeAtBoundary(cpu, pc, nopOpcode, 0x1111)
 	bus.clear()
 
-	cpu.ExecuteCycle()
+	cpu.ExecuteBusCycle()
 	if cpu.cycle != 1 {
 		t.Errorf("ExecuteCycle should be one clock but the cycle counter is %d", cpu.cycle)
 	}
 
 	for clock := 0; clock < 2; clock++ {
-		cpu.ExecuteCycle()
+		cpu.ExecuteBusCycle()
 	}
 	if cpu.cycle != 3 {
 		t.Errorf("three clocks should have run but the cycle counter is %d", cpu.cycle)
@@ -485,7 +485,7 @@ func TestM68000ReadLatch(t *testing.T) {
 	}
 
 	writeWords(buf, pc, 0xBBBB)
-	cpu.ExecuteCycle()
+	cpu.ExecuteBusCycle()
 
 	expectBoundary(t, cpu, pc+2, 0x1111, 0xBBBB)
 	expectReads(t, bus.reads, pc)
