@@ -158,37 +158,21 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 
 	// Start executing the instruction we have
 	if m.state == Idle {
-		if m.currentInstruction == nil {
-			// We have consumed executing so fill that
-
+		if m.currentInstruction == nil || m.needFetch {
 			irc := m.registers.Get16(IRC_Prefetch)
-			ir := m.registers.Get16(IR_Decoding)
 
-			// Move the next instruction out from prefetch queue into executing
-			// and clear the prefetch
-			m.registers.Set16(IRD_Executing, ir)
-			m.registers.Set16(IR_Decoding, 0)
-			// Now move the first prefetch value along into decoding and request
-			// another instruction
-			m.registers.Set16(IR_Decoding, irc)
-			m.registers.Set16(IRC_Prefetch, 0)
-			m.requestPrefetch(m.registers.Get32(PC))
+			if m.currentInstruction == nil {
+				// We have consumed executing so fill that
 
-			// We need this for address error handling
-			m.registers.trailingPC = m.registers.Get32(PC) - 2
+				ir := m.registers.Get16(IR_Decoding)
 
-			// Increment PC by 2 now we have started executing that instruction
-			m.registers.IncrementPC(2)
+				// Move the next instruction out from prefetch queue into executing
+				// and clear the prefetch
+				m.registers.Set16(IRD_Executing, ir)
 
-			// TODO - start decoding
-
-			// Clear the flag which will force an idle next time around because we read
-			m.registers.clearDecodingRead()
-			m.needFetch = false
-		} else if m.needFetch {
-			// We have consumed decoding so fill than only
-
-			irc := m.registers.Get16(IRC_Prefetch)
+				// We need this for address error handling
+				m.registers.trailingPC = m.registers.Get32(PC) - 2
+			}
 
 			m.registers.Set16(IR_Decoding, 0)
 			// Now move the first prefetch value along into decoding and request
