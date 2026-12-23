@@ -90,5 +90,7 @@ func (c *cmpi) Length() int {
 }
 
 func (c *cmpi) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	// TODO - use result
+	nzvc_NegZeroOverflowBorrow(registers, c.size, 0)
 	return instructionFinished
 }

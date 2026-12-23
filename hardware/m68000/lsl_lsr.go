@@ -91,5 +91,12 @@ func (l *lsl_lsr) Length() int {
 }
 
 func (l *lsl_lsr) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	// TODO - use last bit
+	registers.setFlag(X, false)
+	// TODO - use result
+	nz_NegZero(registers, l.size, 0)
+	registers.setFlag(V, false)
+	// TODO - use last bit
+	registers.setFlag(C, false)
 	return instructionFinished
 }

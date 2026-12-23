@@ -48,5 +48,7 @@ func (a *andi) Length() int {
 }
 
 func (a *andi) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	// TODO - user result
+	nzvc_SigBitZeroClrClr(registers, a.size, 0)
 	return instructionFinished
 }

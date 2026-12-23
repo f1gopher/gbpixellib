@@ -35,5 +35,7 @@ func (m *mulu) Length() int {
 }
 
 func (m *mulu) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	// TODO - use result
+	nzvc_NegZeroOverflowClr(registers, m.src.size, 0)
 	return instructionFinished
 }

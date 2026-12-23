@@ -64,5 +64,7 @@ func (a *addi) Length() int {
 }
 
 func (a *addi) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	// TODO - user result value
+	xnzvc_CarryNegZeroOverCarry(registers, a.opSize, 0)
 	return instructionFinished
 }

@@ -49,5 +49,7 @@ func (e *eor) Length() int {
 }
 
 func (e *eor) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	// TODO - use result
+	nzvc_SigBitZeroClrClr(registers, e.size, 0)
 	return instructionFinished
 }

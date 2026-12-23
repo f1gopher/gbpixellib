@@ -31,5 +31,7 @@ func (n *neg) Length() int {
 }
 
 func (n *neg) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	// TODO - use result
+	nzvc_NegNonZeroOverflowBorrow(registers, n.size, 0)
 	return instructionFinished
 }

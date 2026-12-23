@@ -43,5 +43,7 @@ func (n *not) Length() int {
 }
 
 func (n *not) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+	// TODO - use result
+	nzvc_NegZeroClrClr(registers, n.size, 0)
 	return instructionFinished
 }
