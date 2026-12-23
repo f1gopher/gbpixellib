@@ -31,20 +31,24 @@ type M68000 struct {
 	prefetchCyclesRemaining uint8
 
 	currentInstruction instruction
+
+	needFetch bool
 }
 
 func CreateM68000(log *log.Log, memory memory.Memory[uint32]) *M68000 {
 	return &M68000{
-		log:    log,
-		memory: memory,
-		state:  Idle,
-		cycle:  0,
+		log:       log,
+		memory:    memory,
+		state:     Idle,
+		cycle:     0,
+		needFetch: true,
 	}
 }
 
 func (m *M68000) Init() {
 	m.state = Idle
 	m.cycle = 0
+	m.needFetch = true
 
 	m.prefetchRequested = false
 	m.prefetchAddress = 0
@@ -57,7 +61,6 @@ func (m *M68000) Init() {
 	m.registers.Set16(IR_Decoding, 0)
 	m.registers.Set16(IRC_Prefetch, 0)
 	m.registers.Set16(IRD_Executing, 0)
-
 }
 
 func (m *M68000) Reset() {
@@ -114,13 +117,37 @@ func (m *M68000) StepInstruction() {
 }
 
 func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
+	// IR - the current opcode
+	// IRC - the next word after the opcode
+	// PC - the address of the next work to prefetch (4 bytes after the opcode and 2 after IRC)
+
 	// If a prefetch has been requested it takes 4 cycles so update
 	if m.prefetchRequested {
 		m.prefetchCyclesRemaining--
 
 		// If 4 cycles are up then place the value in IRC
 		if m.prefetchCyclesRemaining == 1 {
-			prefetchValue := m.memory.ReadShort(m.prefetchAddress)
+			err, prefetchValue := readShortFromMemory(m.prefetchAddress, &m.registers, m.memory)
+			//prefetchValue := m.memory.ReadShort(m.prefetchAddress)
+
+			// TODO - don't duplicate with below
+			// TODO - do proper memory reads
+			if err == addressError {
+				m.currentInstruction = nil
+
+				// TODO - if this address is odd then also throw address error
+				vectorHandlerAddress := m.memory.ReadLong(0x00000C)
+
+				m.registers.Set32(PC, vectorHandlerAddress+4)
+				// TODO - need to handle this in the memory wrapper?
+				m.registers.Set16(IR_Decoding, m.memory.ReadShort(vectorHandlerAddress&0xFFFFFF))
+				m.registers.Set16(IRC_Prefetch, m.memory.ReadShort((vectorHandlerAddress+2)&0xFFFFFF))
+
+				// TODO - is this right?
+				m.cycle++
+				return false
+			}
+
 			m.prefetchRequested = false
 			m.prefetchAddress = 0
 			m.registers.Set16(
@@ -129,25 +156,53 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 		}
 	}
 
-	irc := m.registers.Get16(IRC_Prefetch)
-	ir := m.registers.Get16(IR_Decoding)
-
 	// Start executing the instruction we have
 	if m.state == Idle {
-		// Move the next instruction out from prefetch queue into executing
-		// and clear the prefetch
-		m.registers.Set16(IRD_Executing, ir)
-		m.registers.Set16(IR_Decoding, 0)
-		// Now move the first prefetch value along into decoding and request
-		// another instruction
-		m.registers.Set16(IR_Decoding, irc)
-		m.registers.Set16(IRC_Prefetch, 0)
-		m.requestPrefetch(m.registers.Get32(PC))
+		if m.currentInstruction == nil {
+			// We have consumed executing so fill that
 
-		// Increment PC by 2 now we have started executing that instruction
-		m.registers.IncrementPC(2)
+			irc := m.registers.Get16(IRC_Prefetch)
+			ir := m.registers.Get16(IR_Decoding)
 
-		// TODO - start decoding
+			// Move the next instruction out from prefetch queue into executing
+			// and clear the prefetch
+			m.registers.Set16(IRD_Executing, ir)
+			m.registers.Set16(IR_Decoding, 0)
+			// Now move the first prefetch value along into decoding and request
+			// another instruction
+			m.registers.Set16(IR_Decoding, irc)
+			m.registers.Set16(IRC_Prefetch, 0)
+			m.requestPrefetch(m.registers.Get32(PC))
+
+			// We need this for address error handling
+			m.registers.trailingPC = m.registers.Get32(PC) - 2
+
+			// Increment PC by 2 now we have started executing that instruction
+			m.registers.IncrementPC(2)
+
+			// TODO - start decoding
+
+			// Clear the flag which will force an idle next time around because we read
+			m.registers.clearDecodingRead()
+			m.needFetch = false
+		} else if m.needFetch {
+			// We have consumed decoding so fill than only
+
+			irc := m.registers.Get16(IRC_Prefetch)
+
+			m.registers.Set16(IR_Decoding, 0)
+			// Now move the first prefetch value along into decoding and request
+			// another instruction
+			m.registers.Set16(IR_Decoding, irc)
+			m.registers.Set16(IRC_Prefetch, 0)
+			m.requestPrefetch(m.registers.Get32(PC))
+
+			m.registers.IncrementPC(2)
+
+			// Clear the flag which will force an idle next time around because we read
+			m.registers.clearDecodingRead()
+			m.needFetch = false
+		}
 
 		m.state = Decode_Cycle1
 	} else if m.state == Decode_Cycle1 {
@@ -168,6 +223,11 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 		}
 
 		stepResult := m.currentInstruction.Step(&m.registers, m.memory)
+
+		// If we read a value from decoding then we need to read another value and move things along
+		if m.registers.clearDecodingRead() {
+			m.needFetch = true
+		}
 
 		// If the current instruction has finished
 		if stepResult == instructionFinished {

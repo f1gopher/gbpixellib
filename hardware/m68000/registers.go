@@ -76,6 +76,9 @@ type Registers struct {
 	irc_prefetch  uint16
 	ir_decoding   uint16
 	ird_executing uint16
+
+	decodingRead bool
+	trailingPC   uint32
 }
 
 func (r *Registers) Reset() {
@@ -104,6 +107,15 @@ func (r *Registers) Reset() {
 	r.irc_prefetch = 0x0000
 	r.ir_decoding = 0x0000
 	r.ird_executing = 0x0000
+
+	r.decodingRead = false
+	r.trailingPC = 0
+}
+
+func (r *Registers) clearDecodingRead() bool {
+	value := r.decodingRead
+	r.decodingRead = false
+	return value
 }
 
 func (r *Registers) getFlag(flag flag) bool {
@@ -234,6 +246,7 @@ func (r *Registers) Get16(target register68000) uint16 {
 	case IRC_Prefetch:
 		return r.irc_prefetch
 	case IR_Decoding:
+		r.decodingRead = true
 		return r.ir_decoding
 	case IRD_Executing:
 		return r.ird_executing
