@@ -21,7 +21,7 @@ func writeToMemory(address uint32, registers *Registers, memory memory.Memory[ui
 	case wordSize:
 		memory.WriteShort(address, uint16(value))
 	case longSize:
-		memory.WriteLong(address, value)
+		panic("68000 cannot write 4 bytes to memory")
 	default:
 		panic(fmt.Sprintf("Unhandled size %s when writing to memory 0x%08X", size.string(), address))
 	}
