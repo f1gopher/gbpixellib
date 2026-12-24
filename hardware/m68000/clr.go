@@ -7,12 +7,11 @@ import (
 )
 
 type clr struct {
-	opcode     uint16
-	length     int
-	size       instSize
-	dest       addressModeInfo
-	cycleCount int
-	state      instructionState
+	opcode uint16
+	length int
+	size   instSize
+	dest   addressModeInfo
+	state  instructionState
 }
 
 type instructionState int
@@ -24,14 +23,13 @@ const (
 	readExtraOpcodeForLong
 	readValue
 	writeValue
+	writeValueLast2BytesOfLong
 	setFlags
 )
 
 func (c *clr) Decode(memory memory.Memory[uint32], pc uint32) bool {
 	c.size = twoBitSize(c.opcode, 6)
 	c.state = parseOpcode
-	// c.dest, c.cyclesRemaining = readEffectiveAddressMode2(c.opcode, 0, c.size, memory, pc)
-	// return c.cyclesRemaining > 0
 	return true
 }
 
@@ -47,8 +45,6 @@ func (c *clr) Length() int {
 }
 
 func (c *clr) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
-	c.cycleCount++
-
 	switch c.state {
 	case parseOpcode:
 		anotherReadNeeded := false
@@ -132,7 +128,23 @@ func (c *clr) Step(registers *Registers, memory memory.Memory[uint32]) stepResul
 
 		c.state = writeValue
 	case writeValue:
-		err := writeToMemory(c.dest.finalAddress, registers, memory, 0, c.size)
+		// We can only write max 2 bytes in one bus cycle so need to split longs
+		if c.size == longSize {
+			err := writeToMemory(c.dest.finalAddress, registers, memory, 0, wordSize)
+			if err == addressError {
+				return addressErrorException
+			}
+			c.state = writeValueLast2BytesOfLong
+		} else {
+			err := writeToMemory(c.dest.finalAddress, registers, memory, 0, c.size)
+			if err == addressError {
+				return addressErrorException
+			}
+			c.state = setFlags
+		}
+	case writeValueLast2BytesOfLong:
+		// Second half of a long
+		err := writeToMemory(c.dest.finalAddress+2, registers, memory, 0, wordSize)
 		if err == addressError {
 			return addressErrorException
 		}
@@ -146,33 +158,4 @@ func (c *clr) Step(registers *Registers, memory memory.Memory[uint32]) stepResul
 	}
 
 	return moreCyclesNeeded
-
-	// c.cyclesRemaining--
-	//
-	// // CLR reads the address value first and then writes 0 to it
-	//
-	//	if c.cyclesRemaining > 1 {
-	//		return moreCyclesNeeded
-	//	}
-	//
-	//	if c.cyclesRemaining == 1 {
-	//		err := c.dest.readValueWithSize(registers, memory, c.size)
-	//		if err == addressError {
-	//			return addressErrorException
-	//		}
-	//
-	//		return moreCyclesNeeded
-	//	}
-	//
-	// err := c.dest.setValueWithSize(registers, memory, 0, c.size)
-	// if err == addressError {
-	//
-	//		return addressErrorException
-	//	}
-	//
-	// registers.setFlag(N, false)
-	// registers.setFlag(Z, true)
-	// registers.setFlag(V, false)
-	// registers.setFlag(C, false)
-	// return instructionFinished
 }
