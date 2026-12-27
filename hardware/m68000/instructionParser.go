@@ -479,8 +479,8 @@ func (i *instructionParser) decode2(opcode uint16) instruction {
 			return CreateEXT(opcode)
 			// } else if opcode&movemMask == movemPrefix {
 			// 	result = CreateMOVEM(opcode, code, offset)
-			// } else if opcode&notMask == notPrefix {
-			// 	result = CreateNOT(opcode, code, offset)
+		} else if opcode&notMask == notPrefix {
+			return &not{opcode: opcode}
 			// } else if opcode&stopMask == stopPrefix {
 			// 	result = CreateSTOP(opcode, code, offset)
 			// } else if opcode&peaMask == peaPrefix {
