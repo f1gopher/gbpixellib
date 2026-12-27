@@ -14,20 +14,8 @@ type clr struct {
 	state  instructionState
 }
 
-type instructionState int
-
-const (
-	pending instructionState = iota
-	parseOpcode
-	readExtraOpcodeWord
-	readExtraOpcodeForLong
-	readValue
-	writeValue
-	writeValueLast2BytesOfLong
-	setFlags
-)
-
 func (c *clr) Decode(memory memory.Memory[uint32], pc uint32) bool {
+	// TODO - can move this into Step() parseOpcode state and remove the function completely?
 	c.size = twoBitSize(c.opcode, 6)
 	c.state = parseOpcode
 	return true
@@ -48,7 +36,7 @@ func (c *clr) Step(registers *Registers, memory memory.Memory[uint32]) stepResul
 	switch c.state {
 	case parseOpcode:
 		anotherReadNeeded := false
-		c.dest, anotherReadNeeded = readAddressMode3(c.opcode, c.size, memory, registers, 3, 0)
+		c.dest, anotherReadNeeded = readEffectiveAddressMode3(c.opcode, c.size, memory, registers)
 
 		if anotherReadNeeded {
 			c.state = readExtraOpcodeWord

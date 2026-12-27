@@ -130,6 +130,14 @@ func (a *addressModeInfo) parseExtraOpcodeForLong(registers *Registers) {
 	}
 }
 
+func readEffectiveAddressMode3(
+	value uint16,
+	size instSize,
+	memory memory.Memory[uint32],
+	registers *Registers) (addrMode addressModeInfo, anotherReadNeeded bool) {
+	return readAddressMode3(value, size, memory, registers, 3, 0)
+}
+
 func readAddressMode3(
 	value uint16,
 	size instSize,

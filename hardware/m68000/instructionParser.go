@@ -471,8 +471,8 @@ func (i *instructionParser) decode2(opcode uint16) instruction {
 			// 	result = CreateJSR(opcode, code, offset)
 			// } else if opcode&moveToSRMask == moveToSRPrefix {
 			// 	result = CreateMOVEToSR(opcode, code, offset)
-			// } else if opcode&tstMask == tstPrefix {
-			// 	result = CreateTST(opcode, code, offset)
+		} else if opcode&tstMask == tstPrefix {
+			return &tst{opcode: opcode}
 		} else if opcode&swapMask == swapPrefix {
 			return CreateSWAP(opcode)
 		} else if opcode&extMask == extPrefix {
