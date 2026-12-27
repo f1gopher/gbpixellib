@@ -28,14 +28,14 @@ func xnzvc_CarryNegZeroOverCarry(registers *Registers, size instSize, value uint
 }
 
 func nzvc_NegZeroOverflowClr(registers *Registers, size instSize, value uint32) {
-	nz_NegZero(registers, size, 0)
+	nz_NegZero(registers, size, value)
 	// TODO - use overflow
 	registers.setFlag(V, false)
 	registers.setFlag(C, false)
 }
 
 func nzvc_NegZeroOverflowBorrow(registers *Registers, size instSize, value uint32) {
-	nz_NegZero(registers, size, 0)
+	nz_NegZero(registers, size, value)
 	// TODO - use overflow
 	registers.setFlag(V, false)
 	// TODO - use borrow
@@ -43,7 +43,7 @@ func nzvc_NegZeroOverflowBorrow(registers *Registers, size instSize, value uint3
 }
 
 func nzvc_NegNonZeroOverflowBorrow(registers *Registers, size instSize, value uint32) {
-	nz_NegNoneZero(registers, size, 0)
+	nz_NegNoneZero(registers, size, value)
 	// TODO - use overflow
 	registers.setFlag(V, false)
 	// TODO - use borrow

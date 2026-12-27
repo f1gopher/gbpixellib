@@ -542,6 +542,52 @@ func (r *Registers) GetAReg32(reg byte) uint32 {
 	}
 }
 
+func (r *Registers) GetDReg8(reg byte) uint8 {
+	switch reg {
+	case 0:
+		return uint8(getRegister[uint32](&r.d0))
+	case 1:
+		return uint8(getRegister[uint32](&r.d1))
+	case 2:
+		return uint8(getRegister[uint32](&r.d2))
+	case 3:
+		return uint8(getRegister[uint32](&r.d3))
+	case 4:
+		return uint8(getRegister[uint32](&r.d4))
+	case 5:
+		return uint8(getRegister[uint32](&r.d5))
+	case 6:
+		return uint8(getRegister[uint32](&r.d6))
+	case 7:
+		return uint8(getRegister[uint32](&r.d7))
+	default:
+		panic(fmt.Sprintf("Unhandled register: %v", reg))
+	}
+}
+
+func (r *Registers) GetDReg16(reg byte) uint16 {
+	switch reg {
+	case 0:
+		return uint16(getRegister[uint32](&r.d0))
+	case 1:
+		return uint16(getRegister[uint32](&r.d1))
+	case 2:
+		return uint16(getRegister[uint32](&r.d2))
+	case 3:
+		return uint16(getRegister[uint32](&r.d3))
+	case 4:
+		return uint16(getRegister[uint32](&r.d4))
+	case 5:
+		return uint16(getRegister[uint32](&r.d5))
+	case 6:
+		return uint16(getRegister[uint32](&r.d6))
+	case 7:
+		return uint16(getRegister[uint32](&r.d7))
+	default:
+		panic(fmt.Sprintf("Unhandled register: %v", reg))
+	}
+}
+
 func (r *Registers) GetDReg32(reg byte) uint32 {
 	switch reg {
 	case 0:

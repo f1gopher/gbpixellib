@@ -29,6 +29,12 @@ func writeToMemory(address uint32, registers *Registers, memory memory.Memory[ui
 	return success
 }
 
+func readByteFromMemory(address uint32, registers *Registers, memory memory.Memory[uint32]) uint8 {
+	// No need to check for address errros because oidd number addresses are fine for byte access
+	address = low24BitsOnly(address)
+	return memory.ReadByte(address)
+}
+
 func readShortFromMemory(address uint32, registers *Registers, memory memory.Memory[uint32]) (err executionException, value uint16) {
 
 	addressErr := checkAddressError(wordSize, address, true, registers, memory)

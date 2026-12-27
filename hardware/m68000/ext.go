@@ -38,6 +38,10 @@ func (e *ext) Length() int {
 	return 2
 }
 
+func (e *ext) State() instructionState {
+	return parseOpcode
+}
+
 func (e *ext) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 
 	result := registers.GetDReg32(e.register)

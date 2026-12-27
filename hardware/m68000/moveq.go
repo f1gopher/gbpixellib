@@ -44,6 +44,10 @@ func (m *moveq) Length() int {
 	return 2
 }
 
+func (m *moveq) State() instructionState {
+	return parseOpcode
+}
+
 func (m *moveq) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	result := uint32(m.data)
 	registers.SetDReg32(m.destReg, result)

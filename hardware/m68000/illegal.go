@@ -20,6 +20,10 @@ func (i *illegal) Length() int {
 	return 2
 }
 
+func (i *illegal) State() instructionState {
+	return parseOpcode
+}
+
 func (i *illegal) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	return instructionFinished
 }

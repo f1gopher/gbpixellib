@@ -21,6 +21,10 @@ func (n *nop) Length() int {
 	return 2
 }
 
+func (n *nop) State() instructionState {
+	return parseOpcode
+}
+
 func (n *nop) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	return instructionFinished
 }

@@ -32,6 +32,10 @@ func (c *clr) Length() int {
 	return c.length
 }
 
+func (c *clr) State() instructionState {
+	return c.state
+}
+
 func (c *clr) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	switch c.state {
 	case parseOpcode:

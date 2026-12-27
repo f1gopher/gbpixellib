@@ -28,6 +28,10 @@ func (s *swap) Length() int {
 	return 2
 }
 
+func (s *swap) State() instructionState {
+	return parseOpcode
+}
+
 func (s *swap) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	result := registers.GetDReg32(s.reg)
 	// Swap the upper and lower 16bits

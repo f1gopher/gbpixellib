@@ -54,6 +54,10 @@ func (e *exg) Length() int {
 	return 2
 }
 
+func (e *exg) State() instructionState {
+	return parseOpcode
+}
+
 func (e *exg) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	switch e.opmode {
 	case esgOpmode_AddressRegs:

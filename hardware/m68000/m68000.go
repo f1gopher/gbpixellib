@@ -32,7 +32,8 @@ type M68000 struct {
 
 	currentInstruction instruction
 
-	needFetch bool
+	needFetch             bool
+	stepCountErrorCatcher int
 }
 
 func CreateM68000(log *log.Log, memory memory.Memory[uint32]) *M68000 {
@@ -49,6 +50,7 @@ func (m *M68000) Init() {
 	m.state = Idle
 	m.cycle = 0
 	m.needFetch = true
+	m.stepCountErrorCatcher = 0
 
 	m.prefetchRequested = false
 	m.prefetchAddress = 0
@@ -198,7 +200,7 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 
 		// Some instruciton take more than one clock so only decode when the previous has finished
 		if m.currentInstruction == nil {
-
+			m.stepCountErrorCatcher = 0
 			opcode := m.registers.Get16(IRD_Executing)
 			m.currentInstruction = m.parser.decode2(opcode)
 
@@ -207,6 +209,14 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 		}
 
 		stepResult := m.currentInstruction.Step(&m.registers, m.memory)
+		m.stepCountErrorCatcher++
+
+		// If the same instruction exceeds this arbitrary step count then panic because
+		// mostly likely the instruction state machine has gone wrong and it's stuck forever.
+		if m.stepCountErrorCatcher > 50 {
+			panic(fmt.Sprintf("Current instruction exceed max steps, suspected infinite loop for: %s in state %s",
+				m.currentInstruction.Name(), m.currentInstruction.State().String()))
+		}
 
 		// If we read a value from decoding then we need to read another value and move things along
 		if m.registers.clearDecodingRead() {
