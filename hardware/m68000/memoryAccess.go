@@ -6,7 +6,7 @@ import (
 	"github.com/f1gopher/gbpixellib/hardware/memory"
 )
 
-func writeToMemory(address uint32, registers *Registers, memory memory.Memory[uint32], value uint32, size instSize) executionException {
+func writeToMemory(address uint32, registers *Registers, memory memory.Memory[uint32], value uint16, size instSize) executionException {
 
 	addressErr := checkAddressError(size, address, true, registers, memory)
 	if addressErr != success {
@@ -19,7 +19,7 @@ func writeToMemory(address uint32, registers *Registers, memory memory.Memory[ui
 	case byteSize:
 		memory.WriteByte(address, uint8(value))
 	case wordSize:
-		memory.WriteShort(address, uint16(value))
+		memory.WriteShort(address, value)
 	case longSize:
 		panic("68000 cannot write 4 bytes to memory")
 	default:
