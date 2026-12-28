@@ -7,10 +7,12 @@ import (
 )
 
 type cmpa struct {
-	length int
-	size   instSize
-	src    addressModeInfo
-	reg    byte
+	length   int
+	size     instSize
+	src      addressModeInfo
+	reg      byte
+	overflow bool
+	borrow   bool
 }
 
 func CreateCMPA(value uint16, code []uint8, codeOffset int) *cmpa {
@@ -43,6 +45,6 @@ func (c *cmpa) Length() int {
 
 func (c *cmpa) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	// TODO - use result
-	nzvc_NegZeroOverflowBorrow(registers, c.size, 0)
+	nzvc_NegZeroOverflowBorrow(registers, c.size, 0, c.overflow, c.borrow)
 	return instructionFinished
 }

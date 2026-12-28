@@ -17,39 +17,43 @@ func nzvc_SigBitZeroClrClr(registers *Registers, size instSize, value uint32) {
 	registers.setFlag(C, false)
 }
 
-func xnzvc_CarryNegZeroOverCarry(registers *Registers, size instSize, value uint32, carry bool) {
+func xnzvc_CarryNegZeroOverflowCarry(registers *Registers, size instSize, value uint32, overflow bool, carry bool) {
 	registers.setFlag(X, carry)
 	nz_NegZero(registers, size, value)
-	v_overflow(registers, size, value)
+	registers.setFlag(V, overflow)
 	registers.setFlag(C, carry)
 }
 
-func xnzvc_CarryNegZeroOverZero(registers *Registers, size instSize, value uint32) {
+func xnzvc_CarryNegZeroOverflowZero(registers *Registers, size instSize, value uint32, overflow bool) {
 	nz_NegZero(registers, size, value)
-	v_overflow(registers, size, value)
+	registers.setFlag(V, overflow)
 	registers.setFlag(C, !registers.getFlag(Z))
 	registers.setFlag(X, registers.getFlag(C))
 }
 
-func nzvc_NegZeroOverflowClr(registers *Registers, size instSize, value uint32) {
+func nzvc_NegZeroOverflowClr(registers *Registers, size instSize, value uint32, overflow bool) {
 	nz_NegZero(registers, size, value)
-	v_overflow(registers, size, value)
+	registers.setFlag(V, overflow)
 	registers.setFlag(C, false)
 }
 
-func nzvc_NegZeroOverflowBorrow(registers *Registers, size instSize, value uint32) {
+func nzvc_NegZeroOverflowBorrow(registers *Registers, size instSize, value uint32, overflow bool, borrow bool) {
 	nz_NegZero(registers, size, value)
-	v_overflow(registers, size, value)
-	// TODO - use borrow
-	registers.setFlag(C, false)
+	registers.setFlag(V, overflow)
+	registers.setFlag(C, borrow)
 }
 
-func nzvc_NegNonZeroOverflowBorrow(registers *Registers, size instSize, value uint32) {
+func nzvc_NegNonZeroOverflowBorrow(registers *Registers, size instSize, value uint32, overflow bool, borrow bool) {
 	nz_NegNoneZero(registers, size, value)
-	// TODO - use overflow
-	v_overflow(registers, size, value)
-	// TODO - use borrow
-	registers.setFlag(C, false)
+	registers.setFlag(V, overflow)
+	registers.setFlag(C, borrow)
+}
+
+func xnzvc_CarryNegNonZeroOverflowBorrow(registers *Registers, size instSize, value uint32, overflow bool, borrow bool) {
+	nz_NegNoneZero(registers, size, value)
+	registers.setFlag(V, overflow)
+	registers.setFlag(C, borrow)
+	registers.setFlag(X, registers.getFlag(C))
 }
 
 func nz_NegZero(registers *Registers, size instSize, value uint32) {
@@ -81,7 +85,7 @@ func nz_NegNoneZero(registers *Registers, size instSize, value uint32) {
 		}
 	case wordSize:
 		registers.setFlag(N, value&0b00000000000000001000000000000000 == 0b00000000000000001000000000000000)
-		if value&0x0000FFFF == 0 {
+		if value&0x0000FFFF != 0 {
 			registers.setFlag(Z, false)
 		}
 	case longSize:
@@ -91,16 +95,5 @@ func nz_NegNoneZero(registers *Registers, size instSize, value uint32) {
 		}
 	default:
 		panic(fmt.Errorf("Unhandled size setting status flag %d &08b", size))
-	}
-}
-
-func v_overflow(registers *Registers, size instSize, value uint32) {
-	switch size {
-	case byteSize:
-		registers.setFlag(V, value == 0x00000080)
-	case wordSize:
-		registers.setFlag(V, value == 0x00008000)
-	case longSize:
-		registers.setFlag(V, value == 0x80000000)
 	}
 }

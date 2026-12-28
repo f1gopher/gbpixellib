@@ -38,17 +38,17 @@ func (n *not) Init(opcode uint16) {
 		n.value = uint32(^value) << 16
 	}
 
-	n.readValueLongLower = func(value uint16) instructionState {
+	n.readValueLongLower = func(value uint16, registers *Registers) instructionState {
 		n.value = n.value | uint32(^value)
 		return writeValue
 	}
 
-	n.readValueShort = func(value uint16) instructionState {
+	n.readValueShort = func(value uint16, registers *Registers) instructionState {
 		n.value = uint32(^value)
 		return writeValue
 	}
 
-	n.readValueByte = func(value uint8) instructionState {
+	n.readValueByte = func(value uint8, registers *Registers) instructionState {
 		n.value = uint32(^value)
 		return writeValue
 	}

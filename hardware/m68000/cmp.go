@@ -7,10 +7,12 @@ import (
 )
 
 type cmp struct {
-	length  int
-	src     addressModeInfo
-	destReg byte
-	size    instSize
+	length   int
+	src      addressModeInfo
+	destReg  byte
+	size     instSize
+	overflow bool
+	borrow   bool
 }
 
 func CreateCMP(value uint16, code []uint8, codeOffset int) *cmp {
@@ -46,6 +48,6 @@ func (c *cmp) Length() int {
 
 func (c *cmp) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	// TODO - use result
-	nzvc_NegZeroOverflowBorrow(registers, c.size, 0)
+	nzvc_NegZeroOverflowBorrow(registers, c.size, 0, c.overflow, c.borrow)
 	return instructionFinished
 }

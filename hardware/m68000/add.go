@@ -7,12 +7,13 @@ import (
 )
 
 type add struct {
-	length  int
-	opSize  instSize
-	src     addressModeInfo
-	mode    byte
-	destReg byte
-	carry   bool
+	length   int
+	opSize   instSize
+	src      addressModeInfo
+	mode     byte
+	destReg  byte
+	overflow bool
+	carry    bool
 }
 
 func CreateADD(value uint16, code []uint8, codeOffset int) *add {
@@ -59,6 +60,6 @@ func (a *add) Length() int {
 
 func (a *add) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	// TODO - user result value
-	xnzvc_CarryNegZeroOverCarry(registers, a.opSize, 0, a.carry)
+	xnzvc_CarryNegZeroOverflowCarry(registers, a.opSize, 0, a.overflow, a.carry)
 	return instructionFinished
 }

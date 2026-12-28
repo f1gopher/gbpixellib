@@ -7,10 +7,12 @@ import (
 )
 
 type cmpi struct {
-	length int
-	size   instSize
-	src    addressModeInfo
-	data   int32
+	length   int
+	size     instSize
+	src      addressModeInfo
+	data     int32
+	overflow bool
+	borrow   bool
 }
 
 func CreateCMPI(value uint16, code []uint8, codeOffset int) *cmpi {
@@ -91,6 +93,6 @@ func (c *cmpi) Length() int {
 
 func (c *cmpi) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	// TODO - use result
-	nzvc_NegZeroOverflowBorrow(registers, c.size, 0)
+	nzvc_NegZeroOverflowBorrow(registers, c.size, 0, c.overflow, c.borrow)
 	return instructionFinished
 }

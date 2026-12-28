@@ -13,6 +13,7 @@ type addq struct {
 	value        byte
 	data         uint32
 	displacement int32
+	overflow     bool
 	carry        bool
 }
 
@@ -48,6 +49,6 @@ func (a *addq) Length() int {
 
 func (a *addq) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	// TODO - user result value
-	xnzvc_CarryNegZeroOverCarry(registers, a.size, 0, a.carry)
+	xnzvc_CarryNegZeroOverflowCarry(registers, a.size, 0, a.overflow, a.carry)
 	return instructionFinished
 }

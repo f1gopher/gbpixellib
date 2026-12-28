@@ -7,9 +7,10 @@ import (
 )
 
 type mulu struct {
-	length int
-	src    addressModeInfo
-	reg    byte
+	length   int
+	src      addressModeInfo
+	reg      byte
+	overflow bool
 }
 
 func CreateMULU(value uint16, code []uint8, codeOffset int) *mulu {
@@ -36,6 +37,6 @@ func (m *mulu) Length() int {
 
 func (m *mulu) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	// TODO - use result
-	nzvc_NegZeroOverflowClr(registers, m.src.size, 0)
+	nzvc_NegZeroOverflowClr(registers, m.src.size, 0, m.overflow)
 	return instructionFinished
 }

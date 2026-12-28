@@ -11,9 +11,9 @@ type instructionStateMachine struct {
 
 	dataRegisterDirect  func(registers *Registers) stepResult
 	readValueLongUpper  func(value uint16)
-	readValueLongLower  func(value uint16) instructionState
-	readValueShort      func(value uint16) instructionState
-	readValueByte       func(value uint8) instructionState
+	readValueLongLower  func(value uint16, registers *Registers) instructionState
+	readValueShort      func(value uint16, registers *Registers) instructionState
+	readValueByte       func(value uint8, registers *Registers) instructionState
 	writeValueLongUpper func() uint16
 	writeValueLongLower func() (value uint16, state instructionState)
 	writeValue          func() (value uint16, state instructionState)
@@ -98,14 +98,14 @@ func (i *instructionStateMachine) Step(registers *Registers, memory memory.Memor
 
 		if i.size == byteSize {
 			value := readByteFromMemory(i.src.finalAddress, registers, memory)
-			i.state = i.readValueByte(value)
+			i.state = i.readValueByte(value, registers)
 		} else if i.size == wordSize {
 			err, value := readShortFromMemory(i.src.finalAddress, registers, memory)
 			if err == addressError {
 				return addressErrorException
 			}
 
-			i.state = i.readValueShort(value)
+			i.state = i.readValueShort(value, registers)
 		} else {
 			i.state = readValueLast2BytesOfLong
 		}
@@ -116,7 +116,7 @@ func (i *instructionStateMachine) Step(registers *Registers, memory memory.Memor
 		if err == addressError {
 			return addressErrorException
 		}
-		i.state = i.readValueLongLower(value)
+		i.state = i.readValueLongLower(value, registers)
 
 	case writeValue:
 		// We can only write max 2 bytes in one bus cycle so need to split longs

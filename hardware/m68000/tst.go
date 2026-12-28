@@ -22,7 +22,7 @@ func (t *tst) Init(opcode uint16) {
 		case longSize:
 			t.value = uint32(registers.GetDReg32(t.src.reg))
 		}
-		nzvc_NegZeroOverflowClr(registers, t.size, t.value)
+		nzvc_NegZeroClrClr(registers, t.size, t.value)
 		return instructionFinished
 	}
 
@@ -30,17 +30,17 @@ func (t *tst) Init(opcode uint16) {
 		t.value = uint32(value) << 16
 	}
 
-	t.readValueLongLower = func(value uint16) instructionState {
+	t.readValueLongLower = func(value uint16, registers *Registers) instructionState {
 		t.value = t.value | uint32(value)
 		return setFlags
 	}
 
-	t.readValueShort = func(value uint16) instructionState {
+	t.readValueShort = func(value uint16, registers *Registers) instructionState {
 		t.value = uint32(value)
 		return setFlags
 	}
 
-	t.readValueByte = func(value uint8) instructionState {
+	t.readValueByte = func(value uint8, registers *Registers) instructionState {
 		t.value = uint32(value)
 		return setFlags
 	}

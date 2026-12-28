@@ -273,8 +273,8 @@ func (i *instructionParser) decode(opcode uint16) instruction {
 			return &neg{}
 			// } else if opcode&chkMask == chkPrefix {
 			// 	return &chk{}
-			// } else if opcode&negxMask == negxPrefix {
-			// 	return &negx{}
+		} else if opcode&negxMask == negxPrefix {
+			return &negx{}
 			// } else if opcode&linkMask == linkPrefix {
 			// 	return &link{}
 		}

@@ -26,15 +26,15 @@ func (c *clr) Init(opcode uint16) {
 
 	c.readValueLongUpper = func(value uint16) {}
 
-	c.readValueLongLower = func(value uint16) instructionState {
+	c.readValueLongLower = func(value uint16, registers *Registers) instructionState {
 		return writeValue
 	}
 
-	c.readValueShort = func(value uint16) instructionState {
+	c.readValueShort = func(value uint16, registers *Registers) instructionState {
 		return writeValue
 	}
 
-	c.readValueByte = func(value uint8) instructionState {
+	c.readValueByte = func(value uint8, registers *Registers) instructionState {
 		return writeValue
 	}
 

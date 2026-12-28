@@ -7,7 +7,8 @@ import (
 type neg struct {
 	instructionStateMachine
 
-	value uint32
+	value    uint32
+	overflow bool
 }
 
 func (n *neg) Init(opcode uint16) {
@@ -19,21 +20,24 @@ func (n *neg) Init(opcode uint16) {
 			value := registers.GetDReg8(n.src.reg)
 			value = 0 - value
 			n.value = uint32(value)
+			n.overflow8Bit(value)
 			registers.SetDReg8(n.src.reg, value)
 
 		case wordSize:
 			value := registers.GetDReg16(n.src.reg)
 			value = 0 - value
 			n.value = uint32(value)
+			n.overflow16Bit(value)
 			registers.SetDReg16(n.src.reg, value)
 
 		case longSize:
 			n.value = registers.GetDReg32(n.src.reg)
 			n.value = 0 - n.value
+			n.overflow32Bit(n.value)
 			registers.SetDReg32(n.src.reg, n.value)
 		}
 
-		xnzvc_CarryNegZeroOverZero(registers, n.size, n.value)
+		xnzvc_CarryNegZeroOverflowZero(registers, n.size, n.value, n.overflow)
 		return instructionFinished
 	}
 
@@ -41,19 +45,22 @@ func (n *neg) Init(opcode uint16) {
 		n.value = uint32(value) << 16
 	}
 
-	n.readValueLongLower = func(value uint16) instructionState {
+	n.readValueLongLower = func(value uint16, registers *Registers) instructionState {
 		n.value = n.value | uint32(value)
 		n.value = 0 - n.value
+		n.overflow32Bit(n.value)
 		return writeValue
 	}
 
-	n.readValueShort = func(value uint16) instructionState {
+	n.readValueShort = func(value uint16, registers *Registers) instructionState {
 		n.value = uint32(0 - value)
+		n.overflow16Bit(value)
 		return writeValue
 	}
 
-	n.readValueByte = func(value uint8) instructionState {
+	n.readValueByte = func(value uint8, registers *Registers) instructionState {
 		n.value = uint32(0 - value)
+		n.overflow8Bit(value)
 		return writeValue
 	}
 
@@ -70,10 +77,22 @@ func (n *neg) Init(opcode uint16) {
 	}
 
 	n.setFlags = func(registers *Registers) {
-		xnzvc_CarryNegZeroOverZero(registers, n.size, n.value)
+		xnzvc_CarryNegZeroOverflowZero(registers, n.size, n.value, n.overflow)
 	}
 }
 
 func (n *neg) Name() string {
 	return fmt.Sprintf("neg.%s   %s", n.size.string(), n.src.string())
+}
+
+func (n *neg) overflow8Bit(value uint8) {
+	n.overflow = value == 0x80
+}
+
+func (n *neg) overflow16Bit(value uint16) {
+	n.overflow = value == 0x8088
+}
+
+func (n *neg) overflow32Bit(value uint32) {
+	n.overflow = value == 0x80000000
 }
