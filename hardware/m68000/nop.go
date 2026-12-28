@@ -5,7 +5,7 @@ import "github.com/f1gopher/gbpixellib/hardware/memory"
 type nop struct {
 }
 
-func (n *nop) Init() {}
+func (n *nop) Init(opcode uint16) {}
 
 func (n *nop) Name() string {
 	return "nop"

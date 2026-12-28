@@ -459,28 +459,27 @@ func (i *instructionParser) decode2(opcode uint16) instruction {
 		if opcode == illegalInstruction {
 			return &illegal{}
 		} else if opcode&nopMask == nopPrefix {
-			// 	result = CreateNOP(opcode, code, offset)
 			return &nop{}
 			// } else if opcode == rteInstruction {
 			// 	result = CreateRTE()
 			// } else if opcode&rtsMask == rtsPrefix {
 			// 	result = CreateRTS(opcode)
 		} else if opcode&clrMask == clrPrefix {
-			return &clr{opcode: opcode}
+			return &clr{}
 			// } else if opcode&jsrMask == jsrPrefix {
 			// 	result = CreateJSR(opcode, code, offset)
 			// } else if opcode&moveToSRMask == moveToSRPrefix {
 			// 	result = CreateMOVEToSR(opcode, code, offset)
 		} else if opcode&tstMask == tstPrefix {
-			return &tst{opcode: opcode}
+			return &tst{}
 		} else if opcode&swapMask == swapPrefix {
-			return &swap{opcode: opcode}
+			return &swap{}
 		} else if opcode&extMask == extPrefix {
-			return &ext{opcode: opcode}
+			return &ext{}
 			// } else if opcode&movemMask == movemPrefix {
 			// 	result = CreateMOVEM(opcode, code, offset)
 		} else if opcode&notMask == notPrefix {
-			return &not{opcode: opcode}
+			return &not{}
 			// } else if opcode&stopMask == stopPrefix {
 			// 	result = CreateSTOP(opcode, code, offset)
 			// } else if opcode&peaMask == peaPrefix {
@@ -495,8 +494,8 @@ func (i *instructionParser) decode2(opcode uint16) instruction {
 			// 	result = CreateTRAP(opcode)
 			// } else if opcode&leaMask == leaPrefix {
 			// 	result = CreateLEA(opcode, code, offset)
-			// } else if opcode&negMask == negPrefix {
-			// 	result = CreateNEG(opcode, code, offset)
+		} else if opcode&negMask == negPrefix {
+			return &neg{}
 			// } else if opcode&chkMask == chkPrefix {
 			// 	result = CreateCHK(opcode, code, offset)
 			// } else if opcode&negxMask == negxPrefix {
@@ -527,7 +526,7 @@ func (i *instructionParser) decode2(opcode uint16) instruction {
 	case 0b0000000000000111:
 		// MOVEQ
 		if opcode&moveqMask == moveqPrefix {
-			return &moveq{opcode: opcode}
+			return &moveq{}
 		}
 	// case 0b0000000000001000:
 	// 	// OR/DIV/SBCD
@@ -565,7 +564,7 @@ func (i *instructionParser) decode2(opcode uint16) instruction {
 		// 	if opcode&abcdMask == abcdPrefix {
 		// 		result = CreateABCD(opcode, code, offset)
 		if opcode&exgMask == exgPrefix {
-			return &exg{opcode: opcode}
+			return &exg{}
 			// 	} else if opcode&muluMask == muluPrefix {
 			// 		result = CreateMULU(opcode, code, offset)
 			// 	} else if opcode&andMask == andPrefix {

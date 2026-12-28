@@ -13,7 +13,8 @@ type moveq struct {
 	data int16
 }
 
-func (m *moveq) Init() {
+func (m *moveq) Init(opcode uint16) {
+	m.opcode = opcode
 	m.destReg = uint8((m.opcode >> 9) & 0b0000000000000111)
 	// TODO - "8 bits sign extended to a long"
 	m.data = int16(int8(m.opcode & 0b0000000011111111))

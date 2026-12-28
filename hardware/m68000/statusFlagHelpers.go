@@ -17,27 +17,29 @@ func nzvc_SigBitZeroClrClr(registers *Registers, size instSize, value uint32) {
 	registers.setFlag(C, false)
 }
 
-func xnzvc_CarryNegZeroOverCarry(registers *Registers, size instSize, value uint32) {
-	carry := false
+func xnzvc_CarryNegZeroOverCarry(registers *Registers, size instSize, value uint32, carry bool) {
 	registers.setFlag(X, carry)
-	// TODO - use result value
 	nz_NegZero(registers, size, value)
-	// TODO - user overflow
-	registers.setFlag(V, false)
+	v_overflow(registers, size, value)
 	registers.setFlag(C, carry)
+}
+
+func xnzvc_CarryNegZeroOverZero(registers *Registers, size instSize, value uint32) {
+	nz_NegZero(registers, size, value)
+	v_overflow(registers, size, value)
+	registers.setFlag(C, !registers.getFlag(Z))
+	registers.setFlag(X, registers.getFlag(C))
 }
 
 func nzvc_NegZeroOverflowClr(registers *Registers, size instSize, value uint32) {
 	nz_NegZero(registers, size, value)
-	// TODO - use overflow
-	registers.setFlag(V, false)
+	v_overflow(registers, size, value)
 	registers.setFlag(C, false)
 }
 
 func nzvc_NegZeroOverflowBorrow(registers *Registers, size instSize, value uint32) {
 	nz_NegZero(registers, size, value)
-	// TODO - use overflow
-	registers.setFlag(V, false)
+	v_overflow(registers, size, value)
 	// TODO - use borrow
 	registers.setFlag(C, false)
 }
@@ -45,7 +47,7 @@ func nzvc_NegZeroOverflowBorrow(registers *Registers, size instSize, value uint3
 func nzvc_NegNonZeroOverflowBorrow(registers *Registers, size instSize, value uint32) {
 	nz_NegNoneZero(registers, size, value)
 	// TODO - use overflow
-	registers.setFlag(V, false)
+	v_overflow(registers, size, value)
 	// TODO - use borrow
 	registers.setFlag(C, false)
 }
@@ -89,5 +91,16 @@ func nz_NegNoneZero(registers *Registers, size instSize, value uint32) {
 		}
 	default:
 		panic(fmt.Errorf("Unhandled size setting status flag %d &08b", size))
+	}
+}
+
+func v_overflow(registers *Registers, size instSize, value uint32) {
+	switch size {
+	case byteSize:
+		registers.setFlag(V, value == 0x00000080)
+	case wordSize:
+		registers.setFlag(V, value == 0x00008000)
+	case longSize:
+		registers.setFlag(V, value == 0x80000000)
 	}
 }

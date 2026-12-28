@@ -13,7 +13,7 @@ const (
 )
 
 type instruction interface {
-	Init()
+	Init(opcode uint16)
 	Step(registers *Registers, memory memory.Memory[uint32]) stepResult
 	State() instructionState
 	Name() string

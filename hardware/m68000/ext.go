@@ -13,7 +13,8 @@ type ext struct {
 	register byte
 }
 
-func (e *ext) Init() {
+func (e *ext) Init(opcode uint16) {
+	e.opcode = opcode
 	e.register = valueFrom3Bits(e.opcode, 0)
 	e.opmode = valueFrom3Bits(e.opcode, 6)
 	e.size = wordSize

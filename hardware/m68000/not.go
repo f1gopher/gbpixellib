@@ -10,8 +10,8 @@ type not struct {
 	value uint32
 }
 
-func (n *not) Init() {
-	n.init()
+func (n *not) Init(opcode uint16) {
+	n.init(opcode)
 
 	n.dataRegisterDirect = func(registers *Registers) stepResult {
 		switch n.size {
@@ -26,10 +26,9 @@ func (n *not) Init() {
 			n.value = uint32(value)
 			registers.SetDReg16(n.src.reg, value)
 		case longSize:
-			value := registers.GetDReg32(n.src.reg)
-			value = ^value
-			n.value = value
-			registers.SetDReg32(n.src.reg, value)
+			n.value = registers.GetDReg32(n.src.reg)
+			n.value = ^n.value
+			registers.SetDReg32(n.src.reg, n.value)
 		}
 		nzvc_NegZeroClrClr(registers, n.size, n.value)
 		return instructionFinished

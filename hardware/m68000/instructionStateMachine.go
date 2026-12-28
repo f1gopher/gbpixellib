@@ -20,7 +20,8 @@ type instructionStateMachine struct {
 	setFlags            func(registers *Registers)
 }
 
-func (i *instructionStateMachine) init() {
+func (i *instructionStateMachine) init(opcode uint16) {
+	i.opcode = opcode
 	i.size = twoBitSize(i.opcode, 6)
 	i.state = parseOpcode
 }

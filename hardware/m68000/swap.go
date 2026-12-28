@@ -11,7 +11,8 @@ type swap struct {
 	reg    byte
 }
 
-func (s *swap) Init() {
+func (s *swap) Init(opcode uint16) {
+	s.opcode = opcode
 	s.reg = valueFrom3Bits(s.opcode, 0)
 }
 

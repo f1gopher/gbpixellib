@@ -11,6 +11,7 @@ type addi struct {
 	opSize instSize
 	dest   addressModeInfo
 	data   int32
+	carry  bool
 }
 
 func CreateADDI(value uint16, code []uint8, codeOffset int) *addi {
@@ -65,6 +66,6 @@ func (a *addi) Length() int {
 
 func (a *addi) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	// TODO - user result value
-	xnzvc_CarryNegZeroOverCarry(registers, a.opSize, 0)
+	xnzvc_CarryNegZeroOverCarry(registers, a.opSize, 0, a.carry)
 	return instructionFinished
 }

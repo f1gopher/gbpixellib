@@ -204,7 +204,7 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 			opcode := m.registers.Get16(IRD_Executing)
 			m.currentInstruction = m.parser.decode2(opcode)
 
-			m.currentInstruction.Init()
+			m.currentInstruction.Init(opcode)
 		}
 
 		stepResult := m.currentInstruction.Step(&m.registers, m.memory)

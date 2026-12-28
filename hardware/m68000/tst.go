@@ -10,8 +10,8 @@ type tst struct {
 	value uint32
 }
 
-func (t *tst) Init() {
-	t.init()
+func (t *tst) Init(opcode uint16) {
+	t.init(opcode)
 
 	t.dataRegisterDirect = func(registers *Registers) stepResult {
 		switch t.size {

@@ -8,8 +8,8 @@ type clr struct {
 	instructionStateMachine
 }
 
-func (c *clr) Init() {
-	c.init()
+func (c *clr) Init(opcode uint16) {
+	c.init(opcode)
 
 	c.dataRegisterDirect = func(registers *Registers) stepResult {
 		switch c.size {

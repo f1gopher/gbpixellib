@@ -12,6 +12,7 @@ type add struct {
 	src     addressModeInfo
 	mode    byte
 	destReg byte
+	carry   bool
 }
 
 func CreateADD(value uint16, code []uint8, codeOffset int) *add {
@@ -58,6 +59,6 @@ func (a *add) Length() int {
 
 func (a *add) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	// TODO - user result value
-	xnzvc_CarryNegZeroOverCarry(registers, a.opSize, 0)
+	xnzvc_CarryNegZeroOverCarry(registers, a.opSize, 0, a.carry)
 	return instructionFinished
 }

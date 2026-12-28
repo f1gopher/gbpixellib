@@ -8,7 +8,7 @@ func CreateILLEGAL() *illegal {
 	return &illegal{}
 }
 
-func (i *illegal) Init() {}
+func (i *illegal) Init(opcode uint16) {}
 
 func (i *illegal) Name() string {
 	return ""

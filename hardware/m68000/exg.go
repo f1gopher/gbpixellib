@@ -17,7 +17,8 @@ const esgOpmode_DataRegs = 0b00001000
 const esgOpmode_AddressRegs = 0b00001001
 const esgOpmode_DataAddressRegs = 0b00010001
 
-func (e *exg) Init() {
+func (e *exg) Init(opcode uint16) {
+	e.opcode = opcode
 	e.opmode = byte((e.opcode & 0b0000000011111000) >> 3)
 	e.regX = valueFrom3Bits(e.opcode, 9)
 	e.regY = valueFrom3Bits(e.opcode, 0)

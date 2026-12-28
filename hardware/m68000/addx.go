@@ -11,6 +11,7 @@ type addx struct {
 	regX         byte
 	regY         byte
 	isAddressReg bool
+	carry        bool
 }
 
 func CreateADDX(value uint16, code []uint8, codeOffset int) *addx {
@@ -53,6 +54,6 @@ func (a *addx) Length() int {
 
 func (a *addx) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	// TODO - user result value
-	xnzvc_CarryNegZeroOverCarry(registers, a.size, 0)
+	xnzvc_CarryNegZeroOverCarry(registers, a.size, 0, a.carry)
 	return instructionFinished
 }
