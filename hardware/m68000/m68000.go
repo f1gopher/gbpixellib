@@ -202,7 +202,7 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 		if m.currentInstruction == nil {
 			m.stepCountErrorCatcher = 0
 			opcode := m.registers.Get16(IRD_Executing)
-			m.currentInstruction = m.parser.decode2(opcode)
+			m.currentInstruction = m.parser.decode(opcode)
 
 			m.currentInstruction.Init(opcode)
 		}
