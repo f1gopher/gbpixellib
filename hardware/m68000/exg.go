@@ -7,6 +7,7 @@ import (
 )
 
 type exg struct {
+	opcode uint16
 	opmode byte
 	regX   byte
 	regY   byte
@@ -16,19 +17,10 @@ const esgOpmode_DataRegs = 0b00001000
 const esgOpmode_AddressRegs = 0b00001001
 const esgOpmode_DataAddressRegs = 0b00010001
 
-func CreateEXG(value uint16) *exg {
-	opmode := byte((value & 0b0000000011111000) >> 3)
-	regX := valueFrom3Bits(value, 9)
-	regY := valueFrom3Bits(value, 0)
-
-	return &exg{
-		opmode: opmode,
-		regX:   regX,
-		regY:   regY,
-	}
-}
-
 func (e *exg) Decode(memory memory.Memory[uint32], pc uint32) bool {
+	e.opmode = byte((e.opcode & 0b0000000011111000) >> 3)
+	e.regX = valueFrom3Bits(e.opcode, 9)
+	e.regY = valueFrom3Bits(e.opcode, 0)
 	return false
 }
 

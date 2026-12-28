@@ -315,7 +315,7 @@ func TestM68000PowerOnAbortsExecution(t *testing.T) {
 	cpu.prefetchRequested = true
 	cpu.prefetchAddress = powerOnPC
 	cpu.prefetchCyclesRemaining = 3
-	cpu.currentInstruction = CreateNOP(nopOpcode, nil, 0)
+	cpu.currentInstruction = &nop{}
 	bus.clear()
 
 	cpu.Init()

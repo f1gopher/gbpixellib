@@ -7,26 +7,19 @@ import (
 )
 
 type ext struct {
+	opcode   uint16
 	opmode   byte
 	size     instSize
 	register byte
 }
 
-func CreateEXT(value uint16) *ext {
-	reg := valueFrom3Bits(value, 0)
-	opmode := valueFrom3Bits(value, 6)
-	size := wordSize
-	if opmode == 0b00000011 {
-		size = longSize
-	}
-	return &ext{
-		opmode:   opmode,
-		size:     size,
-		register: reg,
-	}
-}
-
 func (e *ext) Decode(memory memory.Memory[uint32], pc uint32) bool {
+	e.register = valueFrom3Bits(e.opcode, 0)
+	e.opmode = valueFrom3Bits(e.opcode, 6)
+	e.size = wordSize
+	if e.opmode == 0b00000011 {
+		e.size = longSize
+	}
 	return false
 }
 

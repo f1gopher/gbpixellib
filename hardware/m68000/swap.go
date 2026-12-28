@@ -7,16 +7,12 @@ import (
 )
 
 type swap struct {
-	reg byte
-}
-
-func CreateSWAP(value uint16) *swap {
-	return &swap{
-		reg: valueFrom3Bits(value, 0),
-	}
+	opcode uint16
+	reg    byte
 }
 
 func (s *swap) Decode(memory memory.Memory[uint32], pc uint32) bool {
+	s.reg = valueFrom3Bits(s.opcode, 0)
 	return false
 }
 

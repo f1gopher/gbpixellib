@@ -5,10 +5,6 @@ import "github.com/f1gopher/gbpixellib/hardware/memory"
 type nop struct {
 }
 
-func CreateNOP(value uint16, code []uint8, codeOffset int) *nop {
-	return &nop{}
-}
-
 func (n *nop) Decode(memory memory.Memory[uint32], pc uint32) bool {
 	return false
 }
