@@ -11,9 +11,8 @@ type swap struct {
 	reg    byte
 }
 
-func (s *swap) Decode(memory memory.Memory[uint32], pc uint32) bool {
+func (s *swap) Init() {
 	s.reg = valueFrom3Bits(s.opcode, 0)
-	return false
 }
 
 func (s *swap) Name() string {

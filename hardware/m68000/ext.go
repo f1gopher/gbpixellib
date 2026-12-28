@@ -13,14 +13,13 @@ type ext struct {
 	register byte
 }
 
-func (e *ext) Decode(memory memory.Memory[uint32], pc uint32) bool {
+func (e *ext) Init() {
 	e.register = valueFrom3Bits(e.opcode, 0)
 	e.opmode = valueFrom3Bits(e.opcode, 6)
 	e.size = wordSize
 	if e.opmode == 0b00000011 {
 		e.size = longSize
 	}
-	return false
 }
 
 func (e *ext) Name() string {

@@ -2,15 +2,13 @@ package m68000
 
 import (
 	"fmt"
-
-	"github.com/f1gopher/gbpixellib/hardware/memory"
 )
 
 type clr struct {
 	instructionStateMachine
 }
 
-func (c *clr) Decode(memory memory.Memory[uint32], pc uint32) bool {
+func (c *clr) Init() {
 	c.init()
 
 	c.dataRegisterDirect = func(registers *Registers) stepResult {
@@ -53,7 +51,6 @@ func (c *clr) Decode(memory memory.Memory[uint32], pc uint32) bool {
 	}
 
 	c.setFlags = setCLRFlags
-	return true
 }
 
 func (c *clr) Name() string {

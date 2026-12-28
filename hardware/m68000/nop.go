@@ -5,9 +5,7 @@ import "github.com/f1gopher/gbpixellib/hardware/memory"
 type nop struct {
 }
 
-func (n *nop) Decode(memory memory.Memory[uint32], pc uint32) bool {
-	return false
-}
+func (n *nop) Init() {}
 
 func (n *nop) Name() string {
 	return "nop"

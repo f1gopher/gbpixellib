@@ -2,8 +2,6 @@ package m68000
 
 import (
 	"fmt"
-
-	"github.com/f1gopher/gbpixellib/hardware/memory"
 )
 
 type not struct {
@@ -12,7 +10,7 @@ type not struct {
 	value uint32
 }
 
-func (n *not) Decode(memory memory.Memory[uint32], pc uint32) bool {
+func (n *not) Init() {
 	n.init()
 
 	n.dataRegisterDirect = func(registers *Registers) stepResult {
@@ -71,8 +69,6 @@ func (n *not) Decode(memory memory.Memory[uint32], pc uint32) bool {
 	n.setFlags = func(registers *Registers) {
 		nzvc_NegZeroClrClr(registers, n.size, n.value)
 	}
-
-	return true
 }
 
 func (n *not) Name() string {

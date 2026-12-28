@@ -13,11 +13,11 @@ const (
 )
 
 type instruction interface {
-	Name() string
-	Length() int
-	Decode(memory memory.Memory[uint32], pc uint32) bool
+	Init()
 	Step(registers *Registers, memory memory.Memory[uint32]) stepResult
 	State() instructionState
+	Name() string
+	Length() int
 }
 
 type instructionState int

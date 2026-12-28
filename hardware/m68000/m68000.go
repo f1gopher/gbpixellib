@@ -204,8 +204,7 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 			opcode := m.registers.Get16(IRD_Executing)
 			m.currentInstruction = m.parser.decode2(opcode)
 
-			// TODO - does this mean we are executing an extra cycle and should handle properly?
-			m.currentInstruction.Decode(m.memory, m.registers.Get32(PC))
+			m.currentInstruction.Init()
 		}
 
 		stepResult := m.currentInstruction.Step(&m.registers, m.memory)

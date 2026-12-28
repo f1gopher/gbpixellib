@@ -8,9 +8,7 @@ func CreateILLEGAL() *illegal {
 	return &illegal{}
 }
 
-func (i *illegal) Decode(memory memory.Memory[uint32], pc uint32) bool {
-	return false
-}
+func (i *illegal) Init() {}
 
 func (i *illegal) Name() string {
 	return ""
