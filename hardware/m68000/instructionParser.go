@@ -180,54 +180,54 @@ func (i *instructionParser) decode(opcode uint16) instruction {
 	// case 0b0000000000000000:
 	// 	// Bit Manipulation/MOVEP/Immed iate
 	// 	if opcode&dcPrefix == dcPrefix || opcode&dc2Mask == dc2Prefix {
-	// 		result = CreateDC(opcode)
+	// 		return &dc{}
 	// 	} else if opcode&oriToSRMask == oriToSRPrefix {
-	// 		result = CreateORIToSR(opcode, code, offset)
+	// 		return &oriToSR{}
 	// 	} else if opcode&oriToCCRMask == oriToCCRPrefix {
-	// 		result = CreateORIToCCR(opcode, code, offset)
+	// 		return &oriToCCR{}
 	// 	} else if opcode&oriMask == oriPrefix {
-	// 		result = CreateORI(opcode, code, offset)
+	// 		return &ori{}
 	// 	} else if opcode&cmpiMask == cmpiPrefix {
-	// 		result = CreateCMPI(opcode, code, offset)
+	// 		return &cmpi{}
 	// 	} else if opcode&bclrMask == bclrPrefix || opcode&bclrMask2 == bclrPrefix2 {
-	// 		result = CreateBCLR(opcode, code, offset)
+	// 		return &bclr{}
 	// 	} else if opcode&eoriMask == eoriPrefix {
-	// 		result = CreateEORI(opcode, code, offset)
+	// 		return &eori{}
 	// 	} else if opcode&movepMask == movepPrefix {
-	// 		result = CreateMOVEP(opcode, code, offset)
+	// 		return &movep{}
 	// 	} else if opcode&btstMask == btstPrefix || opcode&btstMask2 == btstPrefix2 {
-	// 		result = CreateBTST(opcode, code, offset)
+	// 		return &btst{}
 	// 	} else if opcode&addiMask == addiPrefix {
-	// 		result = CreateADDI(opcode, code, offset)
+	// 		return &addi{}
 	// 	} else if opcode&andiToCCRMask == andiToCCRPrefix {
-	// 		result = CreateANDIToCCR(opcode, code, offset)
+	// 		return &andiToCCR{}
 	// 	} else if opcode&andiMask == andiPrefix {
-	// 		result = CreateANDI(opcode, code, offset)
+	// 		return &andi{}
 	// 	} else if opcode&subiMask == subiPrefix {
-	// 		result = CreateSUBI(opcode, code, offset)
+	// 		return &subi{}
 	// 	} else if opcode&bchgMask1 == bchgPrefix1 || opcode&bchgMask2 == bchgPrefix2 {
-	// 		result = CreateBCHG(opcode, code, offset)
+	// 		return &bchg{}
 	// 	} else if opcode&bsetMask == bsetPrefix {
-	// 		result = CreateBSET(opcode, code, offset)
+	// 		return &bset{}
 	// 	}
 	// case 0b0000000000000001:
 	// 	// Move Byte
-	// 	result = CreateMOVE(opcode, code, offset)
+	// 	return &move{}
 	// case 0b0000000000000010:
 	// 	// Move L
 	// 	if opcode&moveaMask == moveaPrefix1 ||
 	// 		opcode&moveaMask == moveaPrefix2 {
-	// 		result = CreateMOVEA(opcode, code, offset)
+	// 		return &movea{}
 	// 	} else if opcode&moveMask == moveLPrefix {
-	// 		result = CreateMOVE(opcode, code, offset)
+	// 		return &move{}
 	// 	}
 	// case 0b0000000000000011:
 	// 	// Move Word
 	// 	if opcode&moveaMask == moveaPrefix1 ||
 	// 		opcode&moveaMask == moveaPrefix2 {
-	// 		result = CreateMOVEA(opcode, code, offset)
+	// 		return &movea{}
 	// 	} else {
-	// 		result = CreateMOVE(opcode, code, offset)
+	// 		return &move{}
 	//	}
 	case 0b0000000000000100:
 		// Miscellaneous
@@ -236,15 +236,15 @@ func (i *instructionParser) decode(opcode uint16) instruction {
 		} else if opcode&nopMask == nopPrefix {
 			return &nop{}
 			// } else if opcode == rteInstruction {
-			// 	result = CreateRTE()
+			// 	return &rte{}
 			// } else if opcode&rtsMask == rtsPrefix {
-			// 	result = CreateRTS(opcode)
+			// 	return &rts{}
 		} else if opcode&clrMask == clrPrefix {
 			return &clr{}
 			// } else if opcode&jsrMask == jsrPrefix {
-			// 	result = CreateJSR(opcode, code, offset)
+			// 	return &jsr{}
 			// } else if opcode&moveToSRMask == moveToSRPrefix {
-			// 	result = CreateMOVEToSR(opcode, code, offset)
+			// 	return &moveToSR{}
 		} else if opcode&tstMask == tstPrefix {
 			return &tst{}
 		} else if opcode&swapMask == swapPrefix {
@@ -252,51 +252,51 @@ func (i *instructionParser) decode(opcode uint16) instruction {
 		} else if opcode&extMask == extPrefix {
 			return &ext{}
 			// } else if opcode&movemMask == movemPrefix {
-			// 	result = CreateMOVEM(opcode, code, offset)
+			// 	return &movem{}
 		} else if opcode&notMask == notPrefix {
 			return &not{}
 			// } else if opcode&stopMask == stopPrefix {
-			// 	result = CreateSTOP(opcode, code, offset)
+			// 	return &stop{}
 			// } else if opcode&peaMask == peaPrefix {
-			// 	result = CreatePEA(opcode, code, offset)
+			// 	return &pea{}
 			// } else if opcode&jmpMask == jmpPrefix {
-			// 	result = CreateJMP(opcode, code, offset)
+			// 	return &jmp{}
 			// } else if opcode&moveUSPMask == moveUSPPrefix {
-			// 	result = CreateMOVEToUSP(opcode)
+			// 	return &moveToUSP{}
 			// } else if opcode&moveCCRMask == moveCCRPrefix {
-			// 	result = CreateMOVEToCCR(opcode, code, offset)
+			// 	return &moveToCCR{}
 			// } else if opcode&trapMask == trapPrefix {
-			// 	result = CreateTRAP(opcode)
+			// 	return &trap{}
 			// } else if opcode&leaMask == leaPrefix {
-			// 	result = CreateLEA(opcode, code, offset)
+			// 	return &lea{}
 		} else if opcode&negMask == negPrefix {
 			return &neg{}
 			// } else if opcode&chkMask == chkPrefix {
-			// 	result = CreateCHK(opcode, code, offset)
+			// 	return &chk{}
 			// } else if opcode&negxMask == negxPrefix {
-			// 	result = CreateNEGX(opcode, code, offset)
+			// 	return &negx{}
 			// } else if opcode&linkMask == linkPrefix {
-			// 	result = CreateLINK(opcode, code, offset)
+			// 	return &link{}
 		}
 		// case 0b0000000000000101:
 		// 	// ADDQ/SUBQ/Scc/DBcc/TRAPc c
 		// 	if opcode&dbccMask == dbccPrefix {
-		// 		result = CreateDB(opcode, code, offset)
+		// 		return &db{}
 		// 	} else if opcode&sccMask == sccPrefix {
-		// 		result = CreateScc(opcode, code, offset)
+		// 		return &scc{}
 		// 	} else if opcode&addqMask == addqPrefix {
-		// 		result = CreateADDQ(opcode, code, offset)
+		// 		return &addq{}
 		// 	} else if opcode&subqMask == subqPrefix {
-		// 		result = CreateSUBQ(opcode, code, offset)
+		// 		return &subq{}
 		// 	}
 		// case 0b0000000000000110:
 		// 	// Bcc/BSR/BRA
 		// 	if opcode&bsrMask == bsrPrefix {
-		// 		result = CreateBSR(opcode, code, offset)
+		// 		return &bsr{}
 		// 	} else if opcode&braMask == braPrefix {
-		// 		result = CreateBRA(opcode, code, offset)
+		// 		return &bra{}
 		// 	} else if opcode&bccMask == bccPrefix {
-		// 		result = CreateBcc(opcode, code, offset)
+		// 		return &bcc{}
 		// 	}
 	case 0b0000000000000111:
 		// MOVEQ
@@ -306,20 +306,20 @@ func (i *instructionParser) decode(opcode uint16) instruction {
 	// case 0b0000000000001000:
 	// 	// OR/DIV/SBCD
 	// 	if opcode&divuMask == divuPrefix {
-	// 		result = CreateDIVU(opcode, code, offset)
+	// 		return &divu{}
 	// 	} else if opcode&sbcdMask == sbcdPrefix {
-	// 		result = CreateSBCD(opcode, code, offset)
+	// 		return &sbcd{}
 	// 	} else if opcode&divsMask == divsPrefix {
-	// 		result = CreateDIVS(opcode, code, offset)
+	// 		return &divs{}
 	// 	} else if opcode&orMask == orPrefix {
-	// 		result = CreateOR(opcode, code, offset)
+	// 		return &or{}
 	// 	}
 	// case 0b0000000000001001:
 	// 	// SUB/SUBX
 	// 	if opcode&subaMask == subaPrefix {
-	// 		result = CreateSUBA(opcode, code, offset)
+	// 		return &suba{}
 	// 	} else if opcode&subMask == subPrefix {
-	// 		result = CreateSUB(opcode, code, offset)
+	// 		return &sub{}
 	// 	}
 	// case 0b0000000000001010:
 	// 	// (Unassigned, Reserved)
@@ -328,56 +328,56 @@ func (i *instructionParser) decode(opcode uint16) instruction {
 	// 	opmode := (opcode >> 6) & 0b000000000000111
 
 	// 	if opmode == 0 || opmode == 0b00000001 || opmode == 0b00000010 {
-	// 		result = CreateCMP(opcode, code, offset)
+	// 		return &cmp{}
 	// 	} else if opmode == 0b00000011 || opmode == 0b00000111 {
-	// 		result = CreateCMPA(opcode, code, offset)
+	// 		return &cmpa{}
 	// 	} else {
-	// 		result = CreateEOR(opcode, code, offset)
+	// 		return &eor{}
 	// 	}
 	case 0b0000000000001100:
 		// 	// AND/MUL/ABCD/EXG
 		// 	if opcode&abcdMask == abcdPrefix {
-		// 		result = CreateABCD(opcode, code, offset)
+		// 		return &abcd{}
 		if opcode&exgMask == exgPrefix {
 			return &exg{}
 			// 	} else if opcode&muluMask == muluPrefix {
-			// 		result = CreateMULU(opcode, code, offset)
+			// 		return &mulu{}
 			// 	} else if opcode&andMask == andPrefix {
-			// 		result = CreateAND(opcode, code, offset)
+			// 		return &and{}
 		}
 		// case 0b0000000000001101:
 		// 	// ADD/ADDX
 		// 	if opcode&addxMask == addxPrefix {
-		// 		result = CreateADDX(opcode, code, offset)
+		// 		return &addx{}
 		// 	} else if opcode&addaMask == addaPrefix {
-		// 		result = CreateADDA(opcode, code, offset)
+		// 		return &adda{}
 		// 	} else if opcode&addMask == addPrefix {
-		// 		result = CreateADD(opcode, code, offset)
+		// 		return &add{}
 		// 	}
 		// case 0b0000000000001110:
 		// 	// Shift/Rotate/Bit Field
 		// 	if opcode&rol_rorMask == rol_rorPrefix {
-		// 		result = CreateROL_ROR(opcode, code, offset)
+		// 		return &ror_rol{}
 		// 	} else if opcode&roxl_roxrMask1 == roxl_roxrPrefix1 || opcode&roxl_roxrMask2 == roxl_roxrPrefix2 {
-		// 		result = CreateROXL_ROXR(opcode, code, offset)
+		// 		return &roxl_roxr{}
 		// 	} else if opcode&lsl_lsrMask1 == lsl_lsrPrefix1 || opcode&lsl_lsrMask2 == lsl_lsrPrefix2 {
-		// 		result = CreateLSL_LSR(opcode, code, offset)
+		// 		return &lsl_lsr{}
 		// 	} else if opcode&asl_asrMask1 == asl_asrPrefix1 || opcode&asl_asrMask2 == asl_asrPrefix2 {
-		// 		result = CreateASL_ASR(opcode, code, offset)
+		// 		return &asl_asr{}
 		// 	}
 		// case 0b0000000000001111:
 		// 	// Coprocessor Interface/MC68040 and CPU32 Extensions
 
 		// 	// // TODO - don't think this is right
 		// 	// if opcode&dcPrefix == dcPrefix {
-		// 	// 	result = instructions.CreateDC(opcode)
+		// 	// 	return &dc{}
 		// 	// }
 		// 	if opcode&0xff80 == 0xf500 {
-		// 		result = CreateUNKNOWN(opcode)
+		// 		return &unknown{}
 		// 	} else if opcode == 0b1111000001001000 {
-		// 		result = CreatePBAS(opcode)
+		// 		return &pbas{}
 		// 	} else if opcode == 0b1111000000000000 {
-		// 		result = CreatePMOVE(opcode)
+		// 		return &pmove{}
 		// 	}
 	}
 
