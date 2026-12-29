@@ -35,7 +35,7 @@ func (a addressMode) string() string {
 		"Address Register Indirect with Index and Base Displacement", "Memory Indirect Post Indexed",
 		"Memory Indirect PreIndexed", "Absolute Word", "Absolute Long",
 		"Program Counter Indriect With Displacement", "PreIndexed Imediate",
-		"Program Counter Indirect With INdex 8bit Displacement"}[a]
+		"Program Counter Indirect With Index 8bit Displacement"}[a]
 }
 
 type executionException int
@@ -73,15 +73,42 @@ func (a *addressModeInfo) parseExtraOpcodeData(registers *Registers) bool {
 		a.finalAddress = displaceAddress(regAddress, a.displacement)
 	} else if a.mode == programCounterIndirectWithDisplacement {
 		a.displacement = int32(signExtend16BitTo32Bits(extraData)) //uint16(readData2(memory, codeOffset, wordSize))))
+		// PC should be the address of the extension word but we have read that
+		a.finalAddress = (registers.Get32(PC) - 4) + uint32(a.displacement)
 	} else if a.mode == absoluteWord {
 		a.finalAddress = uint32(signExtend16BitTo32Bits(extraData))
 	} else if a.mode == absoluteLong {
 		a.partialLong = extraData
 		return true
 	} else if a.mode == programCounterIndirectWithIndex8bitDisplacement {
+		a.isIndexAddressRegister = extraData&0b1000000000000000 == 0b1000000000000000
+		a.indexRegister = valueFrom3Bits(extraData, 12)
+		a.useIndexRegisterLowWord = extraData&0b0000100000000000 == 0b0000000000000000
 		// Only want the first 8bits of info
-		a.displacement = int32(twosComplementToInt8Bit(byte(extraData)))
-		a.data = uint32(valueFrom3Bits(extraData, 12))
+		a.displacement = int32(twosComplementToInt8Bit(uint8(extraData)))
+
+		var indexRegisterValue uint32 = 0
+		if a.isIndexAddressRegister {
+			indexRegisterValue = registers.GetAReg32(a.indexRegister)
+		} else {
+			indexRegisterValue = registers.GetDReg32(a.indexRegister)
+		}
+
+		// We want the address of the extension word so -4 to get to that
+		offset := registers.Get32(PC) - 4
+
+		if a.useIndexRegisterLowWord {
+			index := signExtend16BitTo32Bits(uint16(indexRegisterValue))
+
+			offset += uint32(index)
+		} else {
+			offset += indexRegisterValue
+		}
+
+		offset += uint32(a.displacement)
+
+		a.finalAddress = offset
+
 	} else if a.mode == addressRegisterIndirectWithIndexAnd8BitDisplacement {
 		a.isIndexAddressRegister = extraData&0b1000000000000000 == 0b1000000000000000
 		a.indexRegister = valueFrom3Bits(extraData, 12)
@@ -111,6 +138,17 @@ func (a *addressModeInfo) parseExtraOpcodeData(registers *Registers) bool {
 		offset += uint32(a.displacement)
 
 		a.finalAddress = offset
+
+	} else if a.mode == preIndexedImediate {
+		switch a.size {
+		case byteSize:
+			a.data = uint32(uint8(extraData))
+		case wordSize:
+			a.data = uint32(extraData)
+		case longSize:
+			a.partialLong = extraData
+			return true
+		}
 	} else {
 		panic(fmt.Sprintf("Unhandled address mode %s when trying to read extra opcode byte", a.mode.string()))
 	}
@@ -125,6 +163,12 @@ func (a *addressModeInfo) parseExtraOpcodeForLong(registers *Registers) {
 		a.finalAddress = uint32(a.partialLong)
 		a.finalAddress = a.finalAddress << 16
 		a.finalAddress = a.finalAddress | uint32(extraData)
+
+	} else if a.mode == preIndexedImediate {
+
+		a.data = uint32(a.partialLong)
+		a.data = a.data << 16
+		a.data = a.data | uint32(extraData)
 	} else {
 		panic(fmt.Errorf("Unexpected read for a long for address mode %s", a.mode.string()))
 	}
@@ -180,7 +224,6 @@ func readAddressMode3(
 	modeBits := valueFrom3Bits(value, modeOffset)
 	register := valueFrom3Bits(value, registerOffset)
 	invalid := ""
-	paramSize := zeroSize
 	anotherReadNeeded = false
 
 	mode := addressingMode(modeBits, register)
@@ -203,7 +246,7 @@ func readAddressMode3(
 		anotherReadNeeded = true
 	} else if mode == addressRegisterDirect {
 		// We have all the info we need to calculate the final address
-		finalAddress = registers.GetAReg32(register)
+		data = registers.GetAReg32(register)
 	} else if mode == addressRegisterIndirect {
 		// We have all the info we need to calculate the final address
 		finalAddress = registers.GetAReg32(register)
@@ -234,7 +277,7 @@ func readAddressMode3(
 	}
 
 	return addressModeInfo{
-		size:                    paramSize,
+		size:                    size,
 		mode:                    mode,
 		reg:                     register,
 		data:                    data,

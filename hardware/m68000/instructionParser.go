@@ -210,25 +210,25 @@ func (i *instructionParser) decode(opcode uint16) instruction {
 	// 	} else if opcode&bsetMask == bsetPrefix {
 	// 		return &bset{}
 	// 	}
-	// case 0b0000000000000001:
-	// 	// Move Byte
-	// 	return &move{}
-	// case 0b0000000000000010:
-	// 	// Move L
-	// 	if opcode&moveaMask == moveaPrefix1 ||
-	// 		opcode&moveaMask == moveaPrefix2 {
-	// 		return &movea{}
-	// 	} else if opcode&moveMask == moveLPrefix {
-	// 		return &move{}
-	// 	}
-	// case 0b0000000000000011:
-	// 	// Move Word
-	// 	if opcode&moveaMask == moveaPrefix1 ||
-	// 		opcode&moveaMask == moveaPrefix2 {
-	// 		return &movea{}
-	// 	} else {
-	// 		return &move{}
-	//	}
+	case 0b0000000000000001:
+		// Move Byte
+		return &move{}
+	case 0b0000000000000010:
+		// Move L
+		// if opcode&moveaMask == moveaPrefix1 ||
+		// 	opcode&moveaMask == moveaPrefix2 {
+		// 	return &movea{}
+		// } else if opcode&moveMask == moveLPrefix {
+		return &move{}
+		// }
+	case 0b0000000000000011:
+		// Move Word
+		// if opcode&moveaMask == moveaPrefix1 ||
+		// 	opcode&moveaMask == moveaPrefix2 {
+		// 	return &movea{}
+		// } else {
+		return &move{}
+		// }
 	case 0b0000000000000100:
 		// Miscellaneous
 		if opcode == illegalInstruction {

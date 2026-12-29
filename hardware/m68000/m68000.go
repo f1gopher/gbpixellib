@@ -129,7 +129,7 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 
 		// If 4 cycles are up then place the value in IRC
 		if m.prefetchCyclesRemaining == 1 {
-			err, prefetchValue := readShortFromMemory(m.prefetchAddress, &m.registers, m.memory)
+			err, prefetchValue := readShortFromDataMemory(m.prefetchAddress, &m.registers, m.memory)
 			//prefetchValue := m.memory.ReadShort(m.prefetchAddress)
 
 			// TODO - don't duplicate with below
@@ -181,6 +181,7 @@ func (m *M68000) ExecuteBusCycle() (breakpoint bool) {
 			// another instruction
 			m.registers.Set16(IR_Decoding, irc)
 			m.registers.Set16(IRC_Prefetch, 0)
+			m.registers.notePrefetch(m.registers.Get32(PC))
 			m.requestPrefetch(m.registers.Get32(PC))
 
 			m.registers.IncrementPC(2)

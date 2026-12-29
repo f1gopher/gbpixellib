@@ -8,7 +8,7 @@ import (
 
 func writeToMemory(address uint32, registers *Registers, memory memory.Memory[uint32], value uint16, size instSize) executionException {
 
-	addressErr := checkAddressError(size, address, true, registers, memory)
+	addressErr := checkAddressError(size, address, false, false, registers, memory)
 	if addressErr != success {
 		return addressErr
 	}
@@ -35,9 +35,23 @@ func readByteFromMemory(address uint32, registers *Registers, memory memory.Memo
 	return memory.ReadByte(address)
 }
 
-func readShortFromMemory(address uint32, registers *Registers, memory memory.Memory[uint32]) (err executionException, value uint16) {
+func readShortFromDataMemory(address uint32, registers *Registers, memory memory.Memory[uint32]) (err executionException, value uint16) {
 
-	addressErr := checkAddressError(wordSize, address, true, registers, memory)
+	addressErr := checkAddressError(wordSize, address, true, false, registers, memory)
+	if addressErr != success {
+		return addressErr, 0
+	}
+
+	address = low24BitsOnly(address)
+
+	value = memory.ReadShort(address)
+
+	return success, value
+}
+
+func readShortFromProgramMemory(address uint32, registers *Registers, memory memory.Memory[uint32]) (err executionException, value uint16) {
+
+	addressErr := checkAddressError(wordSize, address, true, true, registers, memory)
 	if addressErr != success {
 		return addressErr, 0
 	}
@@ -54,7 +68,13 @@ func low24BitsOnly(address uint32) uint32 {
 	return address & 0x00FFFFFF
 }
 
-func checkAddressError(size instSize, address uint32, isRead bool, registers *Registers, memory memory.Memory[uint32]) executionException {
+func checkAddressError(
+	size instSize,
+	address uint32,
+	isRead bool,
+	isProgramMemory bool,
+	registers *Registers,
+	memory memory.Memory[uint32]) executionException {
 	if size == byteSize {
 		return success
 	}
@@ -89,10 +109,18 @@ func checkAddressError(size instSize, address uint32, isRead bool, registers *Re
 		// 101 - supervisor data
 		// 110 - supervisor program
 		// 111 - interrupt acknowledge
-		if isSupervisor {
-			accessStatus = accessStatus | 0b0000000000000101
+		if isProgramMemory {
+			if isSupervisor {
+				accessStatus = accessStatus | 0b0000000000000110
+			} else {
+				accessStatus = accessStatus | 0b0000000000000010
+			}
 		} else {
-			accessStatus = accessStatus | 0b0000000000000001
+			if isSupervisor {
+				accessStatus = accessStatus | 0b0000000000000101
+			} else {
+				accessStatus = accessStatus | 0b0000000000000001
+			}
 		}
 
 		memory.WriteShort(supervisorStack, accessStatus)

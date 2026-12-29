@@ -77,8 +77,9 @@ type Registers struct {
 	ir_decoding   uint16
 	ird_executing uint16
 
-	decodingRead bool
-	trailingPC   uint32
+	decodingRead        bool
+	trailingPC          uint32
+	lastPrefetchAddress uint32
 }
 
 func (r *Registers) Reset() {
@@ -110,12 +111,25 @@ func (r *Registers) Reset() {
 
 	r.decodingRead = false
 	r.trailingPC = 0
+	r.lastPrefetchAddress = 0
 }
 
 func (r *Registers) clearDecodingRead() bool {
 	value := r.decodingRead
 	r.decodingRead = false
 	return value
+}
+
+func (r *Registers) notePrefetch(address uint32) {
+	r.lastPrefetchAddress = address
+}
+
+func (r *Registers) commitPC() {
+	r.trailingPC = r.lastPrefetchAddress
+}
+
+func (r *Registers) reloadDecoder() {
+	r.ird_executing = r.ir_decoding
 }
 
 func (r *Registers) getFlag(flag flag) bool {

@@ -44,26 +44,29 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 			i.state = readValue
 		}
 	case readExtraOpcodeWord:
-		if i.src.parseExtraOpcodeData(registers) {
+		needsLong := i.src.parseExtraOpcodeData(registers)
+		if i.src.mode == absoluteWord {
+			registers.commitPC()
+		}
+		if needsLong {
 			i.state = readExtraOpcodeForLong
 		} else {
 			i.state = readValue
 		}
 	case readExtraOpcodeForLong:
 		i.src.parseExtraOpcodeForLong(registers)
+		if i.src.mode == absoluteLong {
+			registers.commitPC()
+		}
 		i.state = readValue
 	case readValue:
-		// TODO - this makes no sense doing it here
 		if i.size == wordSize && i.src.mode == addressRegisterIndirectWithPreDecrement {
-			registers.trailingPC = registers.Get32(PC) - 2
-		}
-		if i.src.mode == absoluteWord || i.src.mode == absoluteLong {
-			registers.trailingPC = registers.Get32(PC) - 4
+			registers.commitPC()
 		}
 
 		// Long does the increment after the read
 		if i.size == longSize {
-			err, value := readShortFromMemory(i.src.finalAddress, registers, memory)
+			err, value := readShortFromDataMemory(i.src.finalAddress, registers, memory)
 			if err == addressError {
 				return addressErrorException
 			}
@@ -95,7 +98,7 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 			value := readByteFromMemory(i.src.finalAddress, registers, memory)
 			i.state = i.readValueByte(value, registers)
 		} else if i.size == wordSize {
-			err, value := readShortFromMemory(i.src.finalAddress, registers, memory)
+			err, value := readShortFromDataMemory(i.src.finalAddress, registers, memory)
 			if err == addressError {
 				return addressErrorException
 			}
@@ -107,7 +110,7 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 
 	case readValueLast2BytesOfLong:
 		// Now read the low 2 bytes and combine
-		err, value := readShortFromMemory(i.src.finalAddress+2, registers, memory)
+		err, value := readShortFromDataMemory(i.src.finalAddress+2, registers, memory)
 		if err == addressError {
 			return addressErrorException
 		}

@@ -31,10 +31,17 @@ const (
 	writeValue
 	writeValueLast2BytesOfLong
 	setFlags
+	parseSrcOpcode
+	readSrcExtraOpcodeWord
+	readSrcExtraOpcodeForLong
+	parseDestOpcode
+	readDestExtraOpcodeWord
+	readDestExtraOpcodeForLong
 )
 
 func (i instructionState) String() string {
 	return [...]string{"Pending", "Parse Opcode", "Read Extra Opcode Word", "Read Extra Opcode for Long",
 		"Read Value", "Read Value Last 2 Bytes of Long", "Write Value", "WriteValue Last 2 Bytes of Long",
-		"Set Flags"}[i]
+		"Set Flags", "Parse Src Opcode", "Read Src Extra Opcode Word", "Read Src Extra Opcode for Long",
+		"Parse Dest Opcode", "Read Dest Extra Opcode Word", "Read Dest Extra Opcode for Long"}[i]
 }
