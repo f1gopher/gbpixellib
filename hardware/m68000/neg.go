@@ -17,24 +17,24 @@ func (n *neg) Init(opcode uint16) {
 	n.dataRegisterDirect = func(registers *Registers) stepResult {
 		switch n.size {
 		case byteSize:
-			value := registers.GetDReg8(n.src.reg)
+			value := registers.GetDReg8(n.address.reg)
 			value = 0 - value
 			n.value = uint32(value)
 			n.overflow8Bit(value)
-			registers.SetDReg8(n.src.reg, value)
+			registers.SetDReg8(n.address.reg, value)
 
 		case wordSize:
-			value := registers.GetDReg16(n.src.reg)
+			value := registers.GetDReg16(n.address.reg)
 			value = 0 - value
 			n.value = uint32(value)
 			n.overflow16Bit(value)
-			registers.SetDReg16(n.src.reg, value)
+			registers.SetDReg16(n.address.reg, value)
 
 		case longSize:
-			n.value = registers.GetDReg32(n.src.reg)
+			n.value = registers.GetDReg32(n.address.reg)
 			n.value = 0 - n.value
 			n.overflow32Bit(n.value)
-			registers.SetDReg32(n.src.reg, n.value)
+			registers.SetDReg32(n.address.reg, n.value)
 		}
 
 		xnzvc_CarryNegZeroOverflowZero(registers, n.size, n.value, n.overflow)
@@ -82,7 +82,7 @@ func (n *neg) Init(opcode uint16) {
 }
 
 func (n *neg) Name() string {
-	return fmt.Sprintf("neg.%s   %s", n.size.string(), n.src.string())
+	return fmt.Sprintf("neg.%s   %s", n.size.string(), n.address.string())
 }
 
 func (n *neg) overflow8Bit(value uint8) {

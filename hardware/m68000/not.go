@@ -16,19 +16,19 @@ func (n *not) Init(opcode uint16) {
 	n.dataRegisterDirect = func(registers *Registers) stepResult {
 		switch n.size {
 		case byteSize:
-			value := registers.GetDReg8(n.src.reg)
+			value := registers.GetDReg8(n.address.reg)
 			value = ^value
 			n.value = uint32(value)
-			registers.SetDReg8(n.src.reg, value)
+			registers.SetDReg8(n.address.reg, value)
 		case wordSize:
-			value := registers.GetDReg16(n.src.reg)
+			value := registers.GetDReg16(n.address.reg)
 			value = ^value
 			n.value = uint32(value)
-			registers.SetDReg16(n.src.reg, value)
+			registers.SetDReg16(n.address.reg, value)
 		case longSize:
-			n.value = registers.GetDReg32(n.src.reg)
+			n.value = registers.GetDReg32(n.address.reg)
 			n.value = ^n.value
-			registers.SetDReg32(n.src.reg, n.value)
+			registers.SetDReg32(n.address.reg, n.value)
 		}
 		nzvc_NegZeroClrClr(registers, n.size, n.value)
 		return instructionFinished
@@ -74,5 +74,5 @@ func (n *not) Name() string {
 	return fmt.Sprintf(
 		"not.%s   %s",
 		n.size.string(),
-		n.src.string())
+		n.address.string())
 }

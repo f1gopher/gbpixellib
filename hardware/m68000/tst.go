@@ -16,11 +16,11 @@ func (t *tst) Init(opcode uint16) {
 	t.dataRegisterDirect = func(registers *Registers) stepResult {
 		switch t.size {
 		case byteSize:
-			t.value = uint32(registers.GetDReg8(t.src.reg))
+			t.value = uint32(registers.GetDReg8(t.address.reg))
 		case wordSize:
-			t.value = uint32(registers.GetDReg16(t.src.reg))
+			t.value = uint32(registers.GetDReg16(t.address.reg))
 		case longSize:
-			t.value = uint32(registers.GetDReg32(t.src.reg))
+			t.value = uint32(registers.GetDReg32(t.address.reg))
 		}
 		nzvc_NegZeroClrClr(registers, t.size, t.value)
 		return instructionFinished
@@ -54,5 +54,5 @@ func (t *tst) Name() string {
 	return fmt.Sprintf(
 		"tst.%s   %s",
 		t.size.string(),
-		t.src.string())
+		t.address.string())
 }

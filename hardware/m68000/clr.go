@@ -14,11 +14,11 @@ func (c *clr) Init(opcode uint16) {
 	c.dataRegisterDirect = func(registers *Registers) stepResult {
 		switch c.size {
 		case byteSize:
-			registers.SetDReg8(c.src.reg, 0)
+			registers.SetDReg8(c.address.reg, 0)
 		case wordSize:
-			registers.SetDReg16(c.src.reg, 0)
+			registers.SetDReg16(c.address.reg, 0)
 		case longSize:
-			registers.SetDReg32(c.src.reg, 0)
+			registers.SetDReg32(c.address.reg, 0)
 		}
 		setCLRFlags(registers)
 		return instructionFinished
@@ -57,7 +57,7 @@ func (c *clr) Name() string {
 	return fmt.Sprintf(
 		"clr.%s   %s",
 		c.size.string(),
-		c.src.string())
+		c.address.string())
 }
 
 func setCLRFlags(registers *Registers) {

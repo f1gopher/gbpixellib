@@ -3,10 +3,10 @@ package m68000
 import "github.com/f1gopher/gbpixellib/hardware/memory"
 
 type singleAddressInstruction struct {
-	opcode uint16
-	size   instSize
-	src    addressModeInfo
-	state  instructionState
+	opcode  uint16
+	size    instSize
+	address addressModeInfo
+	state   instructionState
 
 	dataRegisterDirect  func(registers *Registers) stepResult
 	readValueLongUpper  func(value uint16)
@@ -33,19 +33,19 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 	switch i.state {
 	case parseOpcode:
 		anotherReadNeeded := false
-		i.src, anotherReadNeeded = readEffectiveAddressMode3(i.opcode, i.size, memory, registers)
+		i.address, anotherReadNeeded = readEffectiveAddressMode3(i.opcode, i.size, memory, registers)
 
 		if anotherReadNeeded {
 			i.state = readExtraOpcodeWord
 		} else {
-			if i.src.mode == dataRegisterDirect {
+			if i.address.mode == dataRegisterDirect {
 				return i.dataRegisterDirect(registers)
 			}
 			i.state = readValue
 		}
 	case readExtraOpcodeWord:
-		needsLong := i.src.parseExtraOpcodeData(registers)
-		if i.src.mode == absoluteWord {
+		needsLong := i.address.parseExtraOpcodeData(registers)
+		if i.address.mode == absoluteWord {
 			registers.commitPC()
 		}
 		if needsLong {
@@ -54,19 +54,19 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 			i.state = readValue
 		}
 	case readExtraOpcodeForLong:
-		i.src.parseExtraOpcodeForLong(registers)
-		if i.src.mode == absoluteLong {
+		i.address.parseExtraOpcodeForLong(registers)
+		if i.address.mode == absoluteLong {
 			registers.commitPC()
 		}
 		i.state = readValue
 	case readValue:
-		if i.size == wordSize && i.src.mode == addressRegisterIndirectWithPreDecrement {
+		if i.size == wordSize && i.address.mode == addressRegisterIndirectWithPreDecrement {
 			registers.commitPC()
 		}
 
 		// Long does the increment after the read
 		if i.size == longSize {
-			err, value := readShortFromDataMemory(i.src.finalAddress, registers, memory)
+			err, value := readShortFromDataMemory(i.address.finalAddress, registers, memory)
 			if err == addressError {
 				return addressErrorException
 			}
@@ -74,13 +74,13 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 		}
 
 		// Post increment must happen before read
-		if i.src.mode == addressRegisterIndirectWithPostIncrement {
-			regAddress := i.src.finalAddress
+		if i.address.mode == addressRegisterIndirectWithPostIncrement {
+			regAddress := i.address.finalAddress
 			switch i.size {
 			case byteSize:
 				// If stack pointer register then offset by 2 to keep things aligned
 				// 7 is the stack register
-				if i.src.reg == 7 {
+				if i.address.reg == 7 {
 					regAddress += 2
 				} else {
 					regAddress += 1
@@ -91,14 +91,14 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 				regAddress += 4
 			}
 			// Post increment address used
-			registers.SetAReg32(i.src.reg, regAddress)
+			registers.SetAReg32(i.address.reg, regAddress)
 		}
 
 		if i.size == byteSize {
-			value := readByteFromMemory(i.src.finalAddress, registers, memory)
+			value := readByteFromMemory(i.address.finalAddress, registers, memory)
 			i.state = i.readValueByte(value, registers)
 		} else if i.size == wordSize {
-			err, value := readShortFromDataMemory(i.src.finalAddress, registers, memory)
+			err, value := readShortFromDataMemory(i.address.finalAddress, registers, memory)
 			if err == addressError {
 				return addressErrorException
 			}
@@ -110,7 +110,7 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 
 	case readValueLast2BytesOfLong:
 		// Now read the low 2 bytes and combine
-		err, value := readShortFromDataMemory(i.src.finalAddress+2, registers, memory)
+		err, value := readShortFromDataMemory(i.address.finalAddress+2, registers, memory)
 		if err == addressError {
 			return addressErrorException
 		}
@@ -121,14 +121,14 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 		if i.size == longSize {
 			// Write the upper two bytes first
 			value := i.writeValueLongUpper()
-			err := writeToMemory(i.src.finalAddress, registers, memory, value, wordSize)
+			err := writeToMemory(i.address.finalAddress, registers, memory, value, wordSize)
 			if err == addressError {
 				return addressErrorException
 			}
 			i.state = writeValueLast2BytesOfLong
 		} else {
 			value, state := i.writeValue()
-			err := writeToMemory(i.src.finalAddress, registers, memory, value, i.size)
+			err := writeToMemory(i.address.finalAddress, registers, memory, value, i.size)
 			if err == addressError {
 				return addressErrorException
 			}
@@ -137,7 +137,7 @@ func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memo
 	case writeValueLast2BytesOfLong:
 		// Second half of a long
 		value, state := i.writeValueLongLower()
-		err := writeToMemory(i.src.finalAddress+2, registers, memory, value, wordSize)
+		err := writeToMemory(i.address.finalAddress+2, registers, memory, value, wordSize)
 		if err == addressError {
 			return addressErrorException
 		}
