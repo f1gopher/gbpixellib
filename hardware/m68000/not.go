@@ -5,7 +5,7 @@ import (
 )
 
 type not struct {
-	instructionStateMachine
+	singleAddressInstruction
 
 	value uint32
 }

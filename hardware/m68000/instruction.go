@@ -17,7 +17,6 @@ type instruction interface {
 	Step(registers *Registers, memory memory.Memory[uint32]) stepResult
 	State() instructionState
 	Name() string
-	Length() int
 }
 
 type instructionState int

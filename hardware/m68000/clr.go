@@ -5,7 +5,7 @@ import (
 )
 
 type clr struct {
-	instructionStateMachine
+	singleAddressInstruction
 }
 
 func (c *clr) Init(opcode uint16) {

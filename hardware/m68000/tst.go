@@ -5,7 +5,7 @@ import (
 )
 
 type tst struct {
-	instructionStateMachine
+	singleAddressInstruction
 
 	value uint32
 }

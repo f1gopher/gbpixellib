@@ -138,6 +138,36 @@ func readEffectiveAddressMode3(
 	return readAddressMode3(value, size, memory, registers, 3, 0)
 }
 
+func readSrcAddressMode3(
+	value uint16,
+	modeOffset byte,
+	size instSize,
+	memory memory.Memory[uint32],
+	registers *Registers) (addrMode addressModeInfo, anotherReadNeeded bool) {
+	return readAddressMode3(
+		value,
+		size,
+		memory,
+		registers,
+		modeOffset+3,
+		modeOffset)
+}
+
+func readDestAddressMode3(
+	value uint16,
+	modeOffset byte,
+	size instSize,
+	memory memory.Memory[uint32],
+	registers *Registers) (addrMode addressModeInfo, anotherReadNeeded bool) {
+	return readAddressMode3(
+		value,
+		size,
+		memory,
+		registers,
+		modeOffset,
+		modeOffset+3)
+}
+
 func readAddressMode3(
 	value uint16,
 	size instSize,
@@ -201,7 +231,6 @@ func readAddressMode3(
 	} else if mode == addressRegisterIndirectWithPostIncrement {
 		// We have all the info we need to calculate the final address
 		finalAddress = registers.GetAReg32(register)
-
 	}
 
 	return addressModeInfo{
@@ -396,7 +425,7 @@ func addressingMode(modeBits byte, reg byte) addressMode {
 			return programCounterIndirectWithIndex8bitDisplacement
 		}
 		// return programCounterIndirectWithDisplacement
-		// panic(fmt.Sprintf("reg: %03b", reg))
+		panic(fmt.Sprintf("Invalid address mode for reg bits: %03b", reg))
 		return invalidAddressMode
 	}
 

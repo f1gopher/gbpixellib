@@ -5,7 +5,7 @@ import (
 )
 
 type negx struct {
-	instructionStateMachine
+	singleAddressInstruction
 
 	value    uint32
 	xFlag    bool

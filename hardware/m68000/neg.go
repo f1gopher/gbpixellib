@@ -5,7 +5,7 @@ import (
 )
 
 type neg struct {
-	instructionStateMachine
+	singleAddressInstruction
 
 	value    uint32
 	overflow bool

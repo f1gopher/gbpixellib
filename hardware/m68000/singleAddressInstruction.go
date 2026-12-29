@@ -2,9 +2,8 @@ package m68000
 
 import "github.com/f1gopher/gbpixellib/hardware/memory"
 
-type instructionStateMachine struct {
+type singleAddressInstruction struct {
 	opcode uint16
-	length int
 	size   instSize
 	src    addressModeInfo
 	state  instructionState
@@ -20,21 +19,17 @@ type instructionStateMachine struct {
 	setFlags            func(registers *Registers)
 }
 
-func (i *instructionStateMachine) init(opcode uint16) {
+func (i *singleAddressInstruction) init(opcode uint16) {
 	i.opcode = opcode
 	i.size = twoBitSize(i.opcode, 6)
 	i.state = parseOpcode
 }
 
-func (i *instructionStateMachine) Length() int {
-	return i.length
-}
-
-func (i *instructionStateMachine) State() instructionState {
+func (i *singleAddressInstruction) State() instructionState {
 	return i.state
 }
 
-func (i *instructionStateMachine) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
+func (i *singleAddressInstruction) Step(registers *Registers, memory memory.Memory[uint32]) stepResult {
 	switch i.state {
 	case parseOpcode:
 		anotherReadNeeded := false
